@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
 import android.os.Handler
+import android.os.Message
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent
 import com.andrerinas.openheadunit.aap.protocol.proto.Media
@@ -28,24 +29,20 @@ class VideoFocusStartupTest {
         init {
             set("lifecycleLock", Any())
             set("presentationSession", AaPresentationSession())
+            set("presentationController", GalPresentationController())
             set("tlsWriter", writer)
             set("aapRead", mock(AapRead::class.java))
             set("sendHandler", handler)
-            set("outbound", PriorityOutboundQueue<Any>())
-            set("outboundDrainScheduled", java.util.concurrent.atomic.AtomicBoolean())
-            set("uplinkStallMonitor", UplinkStallMonitor())
-            val drain = AapTransport::class.java.getDeclaredMethod("drainOneOutbound")
-                .apply { isAccessible = true }
-            set("outboundDrainRunnable", Runnable { drain.invoke(transport) })
             `when`(writer.isReady).thenReturn(true)
-            `when`(writer.send(org.mockito.kotlin.any(), anyInt())).thenAnswer {
-                sent += it.getArgument<ByteArray>(0).copyOf(it.getArgument<Int>(1))
-                AapTlsWriter.Result.SENT
-            }
-            `when`(handler.post(org.mockito.kotlin.any())).thenAnswer {
-                beforeEnqueue?.invoke()
-                if (accept) it.getArgument<Runnable>(0).run()
-                accept
+            `when`(handler.obtainMessage(anyInt(), anyInt(), anyInt(), any())).thenAnswer {
+                val bytes = it.getArgument<ByteArray>(3).copyOf(it.getArgument<Int>(2))
+                val message = mock(Message::class.java)
+                doAnswer {
+                    beforeEnqueue?.invoke()
+                    if (accept) sent += bytes
+                    accept
+                }.`when`(handler).sendMessage(message)
+                message
             }
         }
         fun set(name: String, value: Any?) = AapTransport::class.java.getDeclaredField(name)
@@ -127,15 +124,20 @@ class VideoFocusStartupTest {
             `when`(video.announcedCodec).thenReturn(VideoDecoder.CodecType.H264)
             f.set("aapVideo", video)
             f.set("focusCycleLever", FocusCycleLever())
+            f.set("mediaSessions", galTestSessions())
+            doNothing().`when`(f.transport).applyMediaRuntime(anyInt())
             doNothing().`when`(f.transport).gainVideoFocus()
             val media = AapControlMedia(f.transport, mock(MicRecorder::class.java), mock(AapAudio::class.java))
             assertFalse(f.transport.beginFocusCycle())
             f.transport.send(VideoFocusEvent(false, unsolicited = false))
-            val request = Media.MediaSetupRequest.newBuilder().setType(1).build()
+            val microphone = Media.MediaSetupRequest.newBuilder()
+                .setType(Media.MediaCodecType.MEDIA_CODEC_AUDIO_PCM_VALUE).build()
+            val videoSetup = Media.MediaSetupRequest.newBuilder()
+                .setType(Media.MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP_VALUE).build()
             // A setup for another sink cannot release a pending video notification.
-            media.execute(AapMessage(Channel.ID_MIC, Media.MsgType.MEDIA_MESSAGE_SETUP_VALUE, request))
+            assertEquals(0, media.execute(AapMessage(Channel.ID_MIC, Media.MsgType.MEDIA_MESSAGE_SETUP_VALUE, microphone)))
             assertTrue(f.gains().isEmpty())
-            media.execute(AapMessage(Channel.ID_VID, Media.MsgType.MEDIA_MESSAGE_SETUP_VALUE, request))
+            assertEquals(0, media.execute(AapMessage(Channel.ID_VID, Media.MsgType.MEDIA_MESSAGE_SETUP_VALUE, videoSetup)))
             assertEquals(listOf(false), f.gains())
             val pending = f.sent.last()
             assertFalse(Media.VideoFocusNotification.parseFrom(pending.copyOfRange(6, pending.size)).unsolicited)

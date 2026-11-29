@@ -12,8 +12,11 @@ import com.andrerinas.openheadunit.aap.NarrowBandProfilePolicy
 import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
 import com.andrerinas.openheadunit.input.KeyBindingPolicy
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
 import com.andrerinas.openheadunit.input.LocalAction
+import com.andrerinas.openheadunit.input.LockedInputPolicy
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
+import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.main.AppLauncher
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.utils.AppLog
@@ -234,6 +237,9 @@ class CommManager(
     private val BT_MEDIA_LINK_CACHE_MS = 2_000L
 
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected())
+
+    /** Whether the keymap screen is learning a key. Null in tests that build no AppComponent. */
+    var keyLearning: (() -> Boolean)? = null
 
     /** Callback for audio focus state changes (isPlaying). Set by AapService. */
     var onAudioFocusStateChanged: ((Boolean) -> Unit)? = null
@@ -731,7 +737,7 @@ class CommManager(
                     _disconnectJob?.join()
                     synchronized(transportLifecycleLock) { terminal = _connectionState.value }
                 },
-                create = { SocketProjectionConnection(socket, context) },
+                create = { SocketProjectionConnection(socket, context, inbound = restartEndpoint == null) },
                 open = { candidate ->
                     if (!candidate.connect()) throw java.io.IOException("Cannot open Nearby tunnel streams")
                 },
@@ -814,7 +820,7 @@ class CommManager(
         }
         try {
             previous?.disconnect()
-            conn = SocketProjectionConnection(socket, context)
+            conn = SocketProjectionConnection(socket, context, inbound = restartEndpoint == null)
             val candidate = conn
             val registered = synchronized(transportLifecycleLock) {
                 if (connectionAttempt !== attempt || disconnectRequested) false
@@ -1076,7 +1082,7 @@ class CommManager(
                 }
                 val usb = conn is AbstractUsbProjectionConnection
                 // Held locally: startHandshake can retire itself and clear the published owner.
-                val shook = transport.startHandshake(conn)
+                val shook = transport.startHandshake(conn, usbIdentity)
                 if (_connection !== conn || (shook && _transport !== transport)) return@withContext
                 if (shook) {
                     val live = withLiveTransport(transport, ConnectionState.StartingTransport) {
@@ -1348,8 +1354,31 @@ class CommManager(
             return
         }
 
+        if (KeyLearnPolicy.holdsFromWire(keyLearning?.invoke() == true, source)) {
+            AppLog.d("CommManager: Holding key $keyCode for the keymap screen (src=$source)")
+            return
+        }
+
+        val stored = settings.keyBindings
+        if (ProjectionKeyPolicy.isIgnored(stored, keyCode, source)) {
+            AppLog.d("CommManager: Dropping ignored key $keyCode (src=$source)")
+            return
+        }
+        // An ignored key from a command or a notification goes on as if it had no binding.
+        val bindings = if (stored[keyCode] == InputAction.Ignore) stored - keyCode else stored
+
+        // A volume key nobody bound stays on the head unit; sending it moves Android Auto's focus.
+        if (ProjectionKeyPolicy.isLocalKey(keyCode, bindings, settings.volumeKeysToPhone, source)) {
+            AppLog.d("CommManager: Keeping key $keyCode local (src=$source)")
+            return
+        }
+        if (ProjectionKeyPolicy.lockKeepsKey(keyCode, LockedInputPolicy.engaged)) {
+            AppLog.d("CommManager: Keeping key $keyCode local, the unit is locked (src=$source)")
+            return
+        }
+
         // 1. Bindings (physical key -> action). An unbound key goes on as itself.
-        val logicalCode = when (val resolution = KeyBindingPolicy.resolve(settings.keyBindings, keyCode, isPress)) {
+        val logicalCode = when (val resolution = KeyBindingPolicy.resolve(bindings, keyCode, isPress)) {
             is KeyBindingPolicy.Resolution.SendToAa -> resolution.logicalCode
             is KeyBindingPolicy.Resolution.Swallow -> return
             is KeyBindingPolicy.Resolution.Run -> {
@@ -1426,11 +1455,15 @@ class CommManager(
     }
 
     private fun runBoundAction(action: InputAction, keyCode: Int) {
+        if (!LockedInputPolicy.allowsBoundAction(LockedInputPolicy.engaged, action)) {
+            AppLog.i("CommManager: Key $keyCode bound action ${InputActionCodec.encode(action)} held: unit is locked")
+            return
+        }
         AppLog.i("CommManager: Key $keyCode runs bound action ${InputActionCodec.encode(action)}")
         when (action) {
             is InputAction.Local -> _localActions.tryEmit(action.kind)
             is InputAction.LaunchApp -> AppLauncher.launch(context, action.target)
-            is InputAction.AaKey, InputAction.None -> Unit
+            is InputAction.AaKey, InputAction.None, InputAction.Ignore -> Unit
         }
     }
 
@@ -1523,16 +1556,20 @@ class CommManager(
     }
 
     fun sendUpdateUiConfigRequest(left: Int, top: Int, right: Int, bottom: Int) {
-        val request = com.andrerinas.openheadunit.aap.protocol.messages.UpdateUiConfigRequest(left, top, right, bottom)
+        val owner = _transport ?: return
+        if (_connectionState.value != ConnectionState.TransportStarted) return
+        val display = owner.galContract?.display ?: return
+        val request = com.andrerinas.openheadunit.aap.protocol.messages.UpdateUiConfigRequest(
+            display.margins(left, top, right, bottom))
         AppLog.i("[UI_DEBUG_FIX] TX UpdateUiConfigRequest: L=$left T=$top R=$right B=$bottom")
-        send(request)
+        owner.send(request)
         // The trailing gain-only notification does *not* bring a keyframe forward, whatever this
         // comment used to claim. Dropped-frame-keyframe round 4 fired sixteen of these config
         // requests on a live stream: the phone acknowledged every one and its keyframe cadence never
         // moved off its fixed ~69s period. Kept because it costs one message and nothing has measured
         // the surface-mismatch path this serves without it.
         if (!projectionVideoFocusSuppressed) {
-            send(com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent(gain = true, unsolicited = true))
+            owner.send(com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent(gain = true, unsolicited = true))
         }
     }
 

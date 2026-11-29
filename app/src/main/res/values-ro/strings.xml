@@ -75,6 +75,7 @@
     <string name="night_overlay_dismiss">Atinge pentru a reveni la proiecție</string>
     <string name="night_overlay_meters">%1$d m</string>
     <string name="night_overlay_kilometers">%1$.1f km</string>
+    <string name="night_overlay_kilometers_whole">%1$d km</string>
     <string name="night_overlay_navigation">%1$s · %2$s</string>
     <string name="night_overlay_left">stânga</string>
     <string name="night_overlay_right">dreapta</string>
@@ -368,7 +369,7 @@
     <string name="auto_connect_help">Aceste metode rulează automat la deschiderea aplicației. Activează-le pe cele dorite, apoi trage de ele pentru a le ordona. Se va folosi prima metodă reușită.</string>
     <string name="auto_connect_screen_help">Stabilește cum se conectează aplicația singură la deschidere. Activează metodele dorite și trage-le în ordinea de încercare. Se folosește prima care reușește. Întârzierea dă timp Wi-Fi-ului să se trezească pe o unitate lentă. Nimic de aici nu schimbă o conexiune pornită de tine. Cu Salvează se aplică modificările.</string>
     <string name="dpi_screen_help">Stabilește densitatea de pixeli cu care desenează Android Auto. Un DPI mai mare mărește pictogramele și textul, deci încape mai puțin pe ecran. Un DPI mai mic le micșorează, deci încape mai mult. Automat folosește densitatea acestui dispozitiv. Valoarea nouă se aplică la următoarea conectare.</string>
-    <string name="keymap_screen_help">Asociază tastele și butoanele acestei unități cu acțiuni: o tastă Android Auto, o acțiune a ecranului de proiecție sau deschiderea unei aplicații. Atinge Adaugă asociere de tastă, apasă tasta, apoi alege acțiunea. Atinge o asociere ca s-o modifici sau s-o elimini. Resetează șterge toate asocierile.</string>
+    <string name="keymap_screen_help">Asociază tastele și butoanele acestei unități cu acțiuni: o tastă Android Auto, o acțiune a ecranului de proiecție sau deschiderea unei aplicații. Atinge Adaugă asociere de tastă, apasă tasta, apoi alege acțiunea. Atinge o asociere ca s-o modifici sau s-o elimini. Nicio acțiune ignoră tasta pe toate căile fizice. Resetează șterge toate asocierile.</string>
     <string name="customization_screen_help">Schimbă aspectul ecranului de start al acestei aplicații: imaginea de fundal, culorile și dimensiunea celor patru butoane și dimensiunea textului. Setarea de noapte controlează fundalul în modul întunecat. Nimic din toate acestea nu schimbă ce afișează Android Auto în proiecție.</string>
     <string name="loading_screen_screen_help">Stabilește imaginea sau videoclipul scurt afișat cât pornește Android Auto. Alege o imagine sau un videoclip de până la 10 MB, scalează-l pe ecran și repetă animațiile scurte în buclă. Poți ascunde și textul de pornire. Cu Elimină se revine la ecranul implicit.</string>
     <string name="auto_connect_priority">Prioritate %d</string>
@@ -379,6 +380,9 @@
     <string name="auto_connecting_single_usb">Se conectează automat la USB…</string>
     <string name="video_codec">Codec video</string>
     <string name="video_codec_help">Alege formatul video trimis de telefon. Auto lasă aplicația să aleagă dintre ce poate decoda această unitate. H.265 dă o imagine mai clară la același debit. H.264 merge pe orice decodor. Schimbă-l dacă imaginea se blochează sau rămâne neagră. Alegerea se aplică de la următoarea conectare.</string>
+    <string name="gal_compatibility_mode">Mod de compatibilitate (GAL 1.2)</string>
+    <string name="gal_compatibility_mode_summary">Cere doar versiunea inițială a protocolului. Se aplică la următoarea conexiune.</string>
+    <string name="gal_compatibility_mode_help">Aplicația cere telefonului GAL 6.1. Dacă Android Auto de pe telefon răspunde cu o versiune mai veche, aplicația cere versiunea 1.6. Aceste versiuni permit funcții audio, video și de afișare mai noi. Activează acest mod doar dacă telefonul se conectează, dar apoi nu funcționează corect. În acest caz, aplicația cere GAL 1.2, ca în versiunile anterioare, fără aceste funcții. GAL este protocolul de proiecție, nu versiunea sistemului Android și nici versiunea aplicației Android Auto. Se aplică la următoarea conexiune.</string>
     <string name="fps_limit">Limită FPS</string>
     <string name="fps_limit_help">Cea mai mare rată de cadre pe care această unitate o cere de la Android Auto. 60 oferă mișcare mai fluidă, dar cere mai multă lățime de bandă și putere de decodare. Alege 30 dacă imaginea întârzie sau sacadează. Se aplică la următoarea conexiune.</string>
     <string name="save">Salvează</string>
@@ -415,7 +419,7 @@
     <string name="attach_hw_dsp_equalizer_description">Atașează un efect de egalizator fictiv la sesiunea audio pentru a forța direcționarea prin DSP hardware pe anumite unități auto. Lasă dezactivat dacă folosești ViPER4Android / ViperFX sau dacă sunetul este înfundat pe versiuni vechi de Android.</string>
     <string name="attach_hw_dsp_equalizer_summary">Atașează un egalizator fals pentru a forța rutarea prin DSP hardware pe unele unități.</string>
     <string name="audio_volume_offset">Ajustare volum audio</string>
-    <string name="audio_volume_offset_help">Stabilește volumul a trei fluxuri audio Android Auto pe această unitate: media, ghidarea de navigație și sunetele de sistem. Fiecare merge de la 0% la 200%. La 100%, fluxul se redă așa cum îl trimite telefonul. Folosește-l pentru a echilibra navigarea față de muzică.</string>
+    <string name="audio_volume_offset_help" formatted="false">Stabilește volumul a trei fluxuri audio Android Auto pe această unitate: media, ghidarea de navigație și sunetele de sistem. Fiecare merge de la 0% la 200%. La 100%, fluxul se redă așa cum îl trimite telefonul. Folosește-l pentru a echilibra navigarea față de muzică.</string>
     <string name="mic_input_source">Sursa microfonului</string>
     <string name="mic_input_source_description">Alege de unde își ia microfonul sunetul.</string>
     <string name="mic_input_source_help">Alege sursa audio Android din care înregistrează aplicația. Implicit lasă sistemul să decidă. Microfon înregistrează sunetul brut. Recunoaștere vocală și Comunicații vocale adaugă filtrele proprii ale sistemului pentru zgomot și ecou. Cască Bluetooth înregistrează prin căștile Bluetooth. Schimbă sursa dacă telefonul nu te aude. Dacă Android Auto este conectat, salvarea unei modificări oprește sesiunea.</string>
@@ -474,6 +478,7 @@
     <string name="key_assigned">\'%1$s\' a fost asociat cu \'%2$s\'</string>
     <string name="action_picker_title">Alege acțiunea</string>
     <string name="action_remove_binding">Elimină asocierea</string>
+    <string name="key_do_nothing">Nicio acțiune</string>
     <string name="action_section_projection">Ecran de proiecție</string>
     <string name="action_section_aa_keys">Taste Android Auto</string>
     <string name="action_section_apps">Aplicații</string>
@@ -700,6 +705,14 @@
     <string name="server_mode_manual">Manual</string>
     <string name="server_mode_auto">Auto</string>
     <string name="server_mode_help">Auto caută în rețea serverul unității pe telefon și se conectează singur. Manual nu caută. Te conectezi din lista de rețele sau cu adresa telefonului.</string>
+    <string name="headunit_server_network_label">Metodă de conectare</string>
+    <string name="headunit_server_network_phone">Hotspot telefon</string>
+    <string name="headunit_server_network_unit">Hotspot unitate</string>
+    <string name="headunit_server_network_shared">WiFi comun</string>
+    <string name="headunit_server_network_help">Ce WiFi împart telefonul și această unitate. Hotspot telefon: această unitate se conectează la hotspotul telefonului. Până atunci, căutarea telefonului așteaptă, iar Conectează prin WiFi caută întâi hotspotul. Hotspot unitate: telefonul se conectează la punctul de acces al acestei unități. WiFi comun: ambele sunt pe același router și nu se schimbă nimic.</string>
+    <string name="headunit_server_auto_wifi_scan">Caută hotspotul automat</string>
+    <string name="headunit_server_auto_wifi_scan_summary">Cât timp ecranul principal e afișat și nu e conectat niciun WiFi.</string>
+    <string name="headunit_server_auto_wifi_scan_help">Cât timp ecranul principal este afișat și această unitate nu este în nicio rețea WiFi, cere Android o căutare WiFi: imediat, la fiecare 35 de secunde timp de două minute, apoi o dată pe minut. Astfel unitatea se conectează mai devreme la hotspotul telefonului. Android permite patru căutări în două minute și niciuna în fundal.</string>
 
     <string name="helper_strategy_label">Metoda de conectare Helper</string>
     <string name="helper_strategy_help">Alege cum împart telefonul și această unitate o rețea în modul Wireless Helper. WiFi Comun folosește o rețea pe care ambele o au deja. WiFi Direct creează o legătură privată. Dispozitive în apropiere sunt în beta. Hotspot telefon se alătură hotspotului telefonului. Hotspot unitate face din această unitate punctul de acces. Schimbă-l dacă telefonul nu găsește această unitate.</string>
@@ -1013,16 +1026,10 @@
     <string name="onb_automation_more_hint">Poți găsi mai multe opțiuni în setările de Conectare automată și Pornire automată.</string>
     <string name="onb_dpi_help">Un DPI mai mare mărește pictogramele și textul Android Auto, așa că încape mai puțin pe ecran. Un DPI mai mic le micșorează și încape mai mult. Se aplică la conectarea Android Auto.</string>
     <string name="onb_change_later">Poți schimba asta mai târziu în Setări.</string>
-    <string name="dpi_automatic">Automat</string>
-    <string name="dpi_automatic_desc">Folosește densitatea dispozitivului.</string>
-    <string name="dpi_widescreen_hint">La %1$d DPI sau mai puțin, Android Auto afișează harta cu un card media alături, iar textul devine mai mic.</string>
-    <string name="dpi_automatic_desc_canvas">Folosește %1$d DPI pentru %2$s, o suprafață de %3$dx%4$d dp.</string>
     <string name="dpi_row_value_format">%1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_auto_format">Automat: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, trimis ca %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesită o suprafață de cel puțin 748x450 dp, așa că %1$d DPI se trimite ca %2$d.</string>
-    <string name="dpi_clamped_note_portrait">În modul portret, Google Maps din Android Auto ignoră atingerea pe o suprafață mai îngustă de 730 dp, așa că %1$d DPI se trimite ca %2$d.</string>
-    <string name="dpi_portrait_override_note">%1$d DPI se trimite așa cum a fost ales. În modul portret, Google Maps din Android Auto poate ignora atingerea peste %2$d DPI.</string>
     <string name="dpi_floor_override_note">%1$d DPI se trimite așa cum a fost ales. Peste %2$d DPI suprafața este mai mică decât cei 748x450 dp de care are nevoie Android Auto și poate apărea o aranjare redusă.</string>
     <string name="onb_conn_usb_label">USB (sau adaptor)</string>
     <string name="onb_connection_self_detail">Modul autonom rulează Android Auto pe acest dispozitiv fără a conecta un telefon.</string>
@@ -1038,7 +1045,6 @@
     <string name="resolution_use_anyway">Folosește oricum</string>
     <string name="resolution_use_recommended">Folosește recomandarea</string>
     <string name="dpi_input_hint">DPI</string>
-    <string name="onb_dpi_huge">Uriaș</string>
     <string name="onb_vehicle_title">Mașina ta</string>
     <string name="onb_vehicle_input_hint">Marcă sau nume</string>
     <string name="onb_vehicle_help_aa">Acest nume este trimis către Android Auto. Apare în istoricul conexiunilor telefonului și pe ecranul de întâmpinare Android Auto.</string>
@@ -1136,7 +1142,6 @@
         <item>Volkswagen</item>
         <item>Volvo</item>
     </string-array>
-    <string name="onb_dpi_recommended">Recomandat pentru ecranul tău: %1$d dpi</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="pixel_aspect_ratio">Raport de aspect al pixelilor</string>
     <string name="pixel_aspect_ratio_help">Modifică această setare doar dacă cercurile arată ca niște ovale pe acest ecran. Asta se întâmplă când pixelii panoului nu sunt pătrați. 10000 înseamnă pixeli pătrați.</string>
@@ -1261,6 +1266,10 @@
     <string name="connection_issue_banner_bt_silent">Telefonul dvs. s-a conectat prin Bluetooth, dar Bluetooth-ul acestei unități nu a putut trimite nimic. Atingeți pentru a alege un mod care nu are nevoie de el, precum Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Telefonul nu a aflat la ce rețea să se conecteze, deoarece această unitate nu a partajat adresa sa WiFi. Activați Locația sau atingeți pentru a introduce adresa manual.</string>
     <string name="connection_issue_banner_hotspot_off">Hotspotul acestei unități este oprit, așa că telefonul nu avea la ce rețea să se conecteze. Porniți-l sau atingeți pentru ca aplicația să îl pornească.</string>
+    <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
+    <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
+    <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
+    <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață, bandă și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Această unitate nu a putut crea rețeaua WiFi Direct pentru telefon. Încercați să o deconectați de la alt WiFi sau atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">O altă aplicație oprește întruna WiFi Direct, de obicei o aplicație de proiecție preinstalată, precum ZLink sau CarLife. Dezactivați-o sau atingeți pentru a folosi hotspotul.</string>
     <string name="connection_issue_banner_hotspot_config">Această unitate nu partajează numele și parola hotspotului cu aplicația. Atingeți pentru a le introduce manual.</string>
@@ -1319,8 +1328,15 @@
     <string name="failed_aa_not_system">Eșec: Android Auto nu este instalat ca aplicație de sistem!</string>
     <string name="failed_aa_not_installed">Eșec: Android Auto nu este instalat!</string>
     <string name="raise_projection_during_call">Rămâi în Android Auto în timpul apelurilor</string>
-    <string name="raise_projection_during_call_description">Doar Mod Self. Readuce proiecția peste ecranul de apel al telefonului, astfel încât să răspunzi la apeluri și să le închizi din interfața Android Auto.</string>
-    <string name="raise_projection_during_call_summary">Doar în modul autonom. Afișează proiecția peste ecranul de apel al telefonului.</string>
+    <string name="raise_projection_during_call_description">În modul autonom, readuce proiecția peste ecranul de apel al telefonului, astfel încât să răspunzi la apeluri și să le închizi din interfața Android Auto. Pe unitățile FYT, cere unității să nu afișeze propria bară sau propriul ecran de apel cât timp Android Auto este în prim-plan. Poate să nu funcționeze pe toate unitățile sau versiunile de firmware.</string>
+    <string name="raise_projection_during_call_summary">Mod autonom și unități FYT. Ascunde ecranul de apel. Poate să nu meargă.</string>
+    <string name="show_over_lock_screen">Afișează peste ecranul de blocare</string>
+    <string name="show_over_lock_screen_summary">Harta și indicațiile rămân vizibile când e blocat. Atingerile și butoanele nu fac nimic.</string>
+    <string name="show_over_lock_screen_help">Afișează imaginea Android Auto peste ecranul de blocare, astfel încât harta și indicațiile pot fi citite fără deblocare. Cât timp această unitate este blocată, nimic nu ajunge la telefon: atingerile, butoanele, controlerul rotativ și butonul de voce sunt reținute, iar harta este adusă în prim-plan. Apăsați Înapoi pentru a debloca cu PIN-ul, modelul sau parola; după aceea totul funcționează ca de obicei. Muzica, apelurile și asistentul vocal de pe telefonul însuși nu sunt afectate.</string>
+    <string name="show_over_lock_screen_locked_toast">Blocat. Apăsați Înapoi pentru deblocare.</string>
+    <string name="night_overlay_while_locked">Suprapunere de noapte la blocare</string>
+    <string name="night_overlay_while_locked_summary">Ceas, următorul viraj și piesa în locul hărții.</string>
+    <string name="night_overlay_while_locked_help">Cât timp această unitate este blocată, afișează suprapunerea de noapte în locul imaginii Android Auto: ceasul, următorul viraj și piesa redată pe un fundal întunecat. Harta, locurile salvate și ferestrele pop-up Android Auto, cum ar fi numele unui apelant, sunt acoperite. După deblocare, imaginea revine. Se schimbă doar ce afișează această unitate și nu se trimite nimic către telefon. Dimensiunea textului, fundalul și liniile afișate sunt setările suprapunerii de noapte din “Gesturi”.</string>
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>
@@ -1374,11 +1390,9 @@
     <string name="native_driver_selection_mode_off">Dezactivat</string>
     <string name="native_driver_selection_mode_auto">Automat</string>
     <string name="native_driver_selection_mode_always">Întreabă mereu</string>
-    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată la deschidere, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă nu poate stabili care este telefonul șoferului. Cu un singur telefon conectat prin Bluetooth, îl folosește pe acela. Întreabă mereu: întreabă la fiecare deschidere dacă sunt asociate mai multe telefoane. Cel mai probabil este telefonul conectat, apoi „Telefon preferat”, apoi ultimul folosit.</string>
+    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă sunt asociate mai multe telefoane. Cu un singur telefon conectat prin Bluetooth sau un singur telefon cunoscut, îl folosește pe acela. Întreabă mereu: întreabă la fiecare pornire dacă sunt asociate mai multe telefoane. Cât timp lista este deschisă, niciun telefon nu se conectează până alegeți unul sau se termină numărătoarea inversă. Dacă două telefoane sunt conectate, cel mai probabil este cel mai sus în lista de telefoane.</string>
     <string name="native_driver_selection_timeout">Numărătoare inversă conectare automată</string>
     <string name="native_driver_selection_timeout_help">Când se deschide lista de telefoane, ea numără invers și apoi se conectează la cel mai probabil telefon. Aici stabilești numărătoarea inversă, de la 3 la 30 de secunde. Atinge un telefon înainte de final ca să-l alegi singur.</string>
-    <string name="native_driver_preferred_device">Telefon preferat</string>
-    <string name="native_driver_preferred_device_help">Telefonul pe care îl alege aplicația primul când mai multe telefoane asociate pot fi cel principal. Dacă un singur telefon este conectat prin Bluetooth, aplicația îl alege pe acela. Cu Niciunul, aplicația alege ultimul telefon conectat. Lista conține doar telefoane.</string>
     <string name="switch_driver">Schimbă telefonul</string>
     <string name="driver_device_connected">În vehicul / Conectat</string>
     <string name="driver_device_paired">Asociat</string>
@@ -1392,12 +1406,14 @@
     <string name="no_paired_bt_devices">Nu s-au găsit dispozitive Bluetooth asociate</string>
     <string name="auto_disconnect_bt_label">Deconectare automată prin Bluetooth</string>
     <string name="select_bt_disconnect_device">Selectează dispozitivul Bluetooth de monitorizat</string>
-    <string name="native_poke_bt_label">Dispozitiv de trezit pentru Android Auto wireless</string>
-    <string name="native_poke_bt_help">În modul Native Android Auto, această unitate trezește Android Auto pe telefon. Se conectează scurt la profilul Bluetooth mâini libere al telefonului, iar telefonul își pornește apoi configurarea wireless. Alege aici telefonul tău. Lista conține doar telefoane. Dacă nu alegi nimic, rândul de mai jos decide dacă toate dispozitivele asociate sunt trezite.</string>
-    <string name="select_bt_poke_device">Selectează dispozitivul Bluetooth de trezit</string>
-    <string name="native_poke_all_paired_label">Trezește toate dispozitivele asociate</string>
-    <string name="native_poke_all_paired_description">Dacă nu ai ales un dispozitiv mai sus, aplicația se conectează scurt la fiecare dispozitiv asociat pentru a porni Android Auto. Dezactivează opțiunea ca să nu fie trezit niciun dispozitiv până alegi unul.</string>
-    <string name="native_poke_all_paired_summary">Dacă nu este ales niciun dispozitiv, trezește toate dispozitivele asociate.</string>
+    <string name="native_phones_label">Telefoane pentru Android Auto wireless</string>
+    <string name="native_phones_help">În modul Native Android Auto, această unitate trezește Android Auto pe telefon prin profilul Bluetooth hands-free al telefonului. Aranjați telefoanele în ordinea în care vreți să fie încercate. Primul telefon este cel preferat. Urmează un telefon conectat anterior, apoi fiecare alt telefon asociat. Lista decide și ce telefon se conectează primul. Cât timp un telefon mai sus în listă este conectat prin Bluetooth, un telefon mai jos sau nelistat așteaptă până la 20 de secunde.</string>
+    <string name="native_phones_all">Se trezește fiecare telefon asociat, cel mai recent primul</string>
+    <string name="native_phones_edit">Editează telefoanele</string>
+    <string name="native_phones_empty_message">Niciun telefon în listă. Se trezește fiecare telefon asociat, cel mai recent primul.</string>
+    <string name="native_phones_only_label">Doar aceste telefoane</string>
+    <string name="native_phones_only_summary">Trezește și alege doar telefoanele din lista de mai sus.</string>
+    <string name="native_phones_only_help">Când este activată, unitatea trezește de la sine doar telefoanele din lista de mai sus. Un telefon ales manual este trezit în continuare. Cu lista goală, acest comutator nu are niciun efect.</string>
     <string name="auto_disconnect_bt_delay_label">Așteaptă înainte de deconectare</string>
     <string name="auto_disconnect_bt_delay_help">Stabilește cât așteaptă aplicația, după ce Bluetooth-ul unui dispozitiv urmărit dispare, înainte să încheie sesiunea. Dacă dispozitivul revine în acest timp, sesiunea continuă. Setează câteva secunde dacă legătura cade scurt cât timp se reconectează profilurile. 0 încheie sesiunea imediat. Limita este de 3600 de secunde.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>
@@ -1470,16 +1486,16 @@
     <string name="pref_enable_floating_button_help">Afișează un buton plutitor peste lansatorul OEM și alte aplicații pentru a reveni rapid la Open Headunit.</string>
     <string name="pref_floating_button_connection_status_title">Indicator stare conexiune</string>
     <string name="pref_floating_button_connection_status_summary">Estompează butonul cât timp un telefon este conectat.</string>
-    <string name="pref_floating_button_connection_status_help">Folosește Opacitate deconectat când niciun telefon nu este conectat și se estompează la Opacitate buton plutitor cât timp un telefon este conectat. La 0%, butonul este ascuns și lasă atingerile să treacă.</string>
+    <string name="pref_floating_button_connection_status_help" formatted="false">Folosește Opacitate deconectat când niciun telefon nu este conectat și se estompează la Opacitate buton plutitor cât timp un telefon este conectat. La 0%, butonul este ascuns și lasă atingerile să treacă.</string>
     <string name="pref_floating_button_size_title">Dimensiune buton plutitor</string>
     <string name="pref_floating_button_size_help">Dimensiunea butonului flotant, de la 32 la 120 dp. Un buton mai mare este mai ușor de atins în timp ce conduci.</string>
     <string name="pref_floating_button_opacity_title">Opacitate buton plutitor</string>
     <string name="pref_floating_button_opacity_help">Cât de vizibil este butonul flotant, de la 10% la 100%. Cu Indicator stare conexiune activat, această valoare se aplică doar cât timp un telefon este conectat.</string>
     <string name="pref_floating_button_disconnected_opacity_title">Opacitate deconectat</string>
-    <string name="pref_floating_button_disconnected_opacity_help">Cât de vizibil este butonul flotant cât timp niciun telefon nu este conectat. La 0%, butonul este ascuns, iar atingerile trec prin el către ecranul de dedesubt.</string>
+    <string name="pref_floating_button_disconnected_opacity_help" formatted="false">Cât de vizibil este butonul flotant cât timp niciun telefon nu este conectat. La 0%, butonul este ascuns, iar atingerile trec prin el către ecranul de dedesubt.</string>
     <string name="pref_floating_button_x_title">Poziție orizontală (X)</string>
     <string name="pref_floating_button_y_title">Poziție verticală (Y)</string>
-    <string name="pref_floating_button_position_help">Locul butonului flotant pe ecran. Pentru X, 0% este marginea stângă și 100% este marginea dreaptă. Pentru Y, 0% este marginea de sus și 100% este marginea de jos. Butonul rămâne mereu complet pe ecran.</string>
+    <string name="pref_floating_button_position_help" formatted="false">Locul butonului flotant pe ecran. Pentru X, 0% este marginea stângă și 100% este marginea dreaptă. Pentru Y, 0% este marginea de sus și 100% este marginea de jos. Butonul rămâne mereu complet pe ecran.</string>
     <string name="pref_aa_exit_action_title">Acțiune la ieșirea din Android Auto</string>
     <string name="pref_aa_exit_action_summary">Acțiune la apăsarea pe Ieșire din meniul Android Auto.</string>
     <string name="pref_aa_exit_action_help">Alege ce se întâmplă când atingi Ieșire în Android Auto. Revenire la lansatorul OEM arată ecranul principal al unității. Revenire la ecranul principal al aplicației arată ecranul principal al acestei aplicații. Cu aceste două, telefonul rămâne conectat. Deconectează sesiunea încheie sesiunea. Când această aplicație este launcherul mașinii, Revenire la lansatorul OEM acționează ca Revenire la ecranul principal al aplicației.</string>
@@ -1702,6 +1718,15 @@
     <string name="onb_launcher_reopen_note">Redeschide la reconectare nu se aplică cât timp Open Headunit este aplicația principală, deoarece unitatea revine oricum la ea. Funcționează din nou dacă dezactivezi lansatorul auto.</string>
     <string name="onb_summary_launcher_home">Lansator: Open Headunit este ecranul principal</string>
     <string name="onb_summary_launcher_registered">Lansator: înregistrat ca ecran principal</string>
+    <string name="dpi_pane_map_and_media">Hartă și media</string>
+    <string name="dpi_pane_one_app">O aplicație</string>
+    <string name="dpi_pane_compact">Compact</string>
+    <string name="dpi_pane_map_over_media">Hartă peste media</string>
+    <string name="dpi_layout_step_title">1. Aspect</string>
+    <string name="dpi_size_step_title">2. Dimensiunea textului și a pictogramelor</string>
+    <string name="dpi_expected_format">Așteptat: %1$s</string>
+    <string name="dpi_edge_note">Mare și Automat se află la limita aspectului. Dacă telefonul dvs. afișează acolo alt aspect, alegeți Mediu.</string>
+    <string name="dpi_row_named_format">%1$s, %2$s</string>
     <string name="home_pages_hint_title">Ține apăsat pe un spațiu gol</string>
     <string name="home_pages_hint_body">Așa adaugi o pagină pentru widgeturi sau elimini una.</string>
     <string name="home_pages_hint_got_it">Am înțeles</string>
@@ -1872,4 +1897,17 @@
     <string name="usb_wireless_dongle_help">Activează această opțiune dacă te conectezi printr-un adaptor USB wireless precum AAWireless sau Carlinkit. Open Headunit nu poate deosebi un dongle de un cablu, așa că această opțiune schimbă etichetele de pe ecranul principal din cablu în wireless.</string>
     <string name="home_subtitle_usb_dongle">Wireless</string>
     <string name="home_action_connect_wireless_dongle">Conectează wireless</string>
+    <string name="home_wifi_not_connected">WiFi neconectat</string>
+    <string name="home_wifi_off">WiFi este oprit</string>
+    <string name="home_wifi_connected_unnamed">WiFi conectat</string>
+    <string name="home_wifi_scanning">Se caută…</string>
+    <string name="home_wifi_band_24">2,4 GHz</string>
+    <string name="home_wifi_band_5">5 GHz</string>
+    <string name="home_wifi_band_6">6 GHz</string>
+    <string name="home_wifi_signal">%1$d%%</string>
+    <string name="home_wifi_status_description">WiFi: %1$s</string>
+    <string name="home_hotspot_waiting">Se așteaptă hotspotul telefonului…</string>
+    <string name="home_hotspot_not_found">Niciun WiFi conectat. Este pornit hotspotul telefonului?</string>
+    <string name="home_wifi_hotspot_hint">Este pornit hotspotul telefonului?</string>
+    <string name="home_wifi_off_hint">Pornește-l pentru conectare</string>
 </resources>

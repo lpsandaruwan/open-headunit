@@ -72,6 +72,10 @@ import com.andrerinas.openheadunit.utils.ToastUtils
 import com.andrerinas.openheadunit.aap.protocol.messages.NightModeEvent
 import com.andrerinas.openheadunit.aap.protocol.proto.MediaPlayback
 import com.andrerinas.openheadunit.decoder.audio.MicRecorder
+import com.andrerinas.openheadunit.contract.KeyIntent
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
+import com.andrerinas.openheadunit.input.KeyLearnSilentTrack
+import com.andrerinas.openheadunit.input.ProjectionKeyPolicy
 import com.andrerinas.openheadunit.connection.AutoConnectHoldPolicy
 import com.andrerinas.openheadunit.connection.CommManager
 import com.andrerinas.openheadunit.connection.ConnectionArbiter
@@ -112,6 +116,7 @@ import com.andrerinas.openheadunit.connection.wifi.LinkLossTeardownPolicy
 import com.andrerinas.openheadunit.connection.wifi.LinkLossTrigger
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ConnectByNameGate
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NamedPhonePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTransportPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ModuleRearmPolicy
@@ -221,6 +226,7 @@ class AapService : Service() {
     private var lastAaMediaMetadata: MediaPlayback.MediaMetaData? = null
     private var lastAaPlaybackPositionMs: Long = 0L
     private var lastAaPlaybackIsPlaying: Boolean? = null
+    private var lastAaPlaybackPaused = false
     private val reconnectPlayback = ReconnectPlaybackSnapshot()
     private var mediaSessionIsPlaying = false
     private var mediaMetadataDecodeJob: Job? = null
@@ -449,6 +455,40 @@ class AapService : Service() {
         )
     }
 
+    private var keyLearnWasLearning = false
+    private var keyLearnTrack: KeyLearnSilentTrack? = null
+
+    /** Reaches the media button route while the keymap screen learns, and lets go after. */
+    private fun applyKeyLearnState() {
+        val learning = carKeysManager.isLearning
+        val plan = KeyLearnSessionPolicy.decide(
+            sdkInt = Build.VERSION.SDK_INT,
+            learning = learning,
+            wasLearning = keyLearnWasLearning,
+            dialogOpen = carKeysManager.isAssignDialogOpen,
+            selfMode = commManager.isLoopbackSession || selfLauncherManager.isActive,
+            phoneConnected = commManager.isConnected,
+        )
+        keyLearnWasLearning = learning
+        if (plan.activate) safeMediaSessionCall { it.isActive = true }
+        if (plan.deactivate) {
+            AppLog.i("AapService: key learning: session inactive, no phone connected")
+            safeMediaSessionCall { it.isActive = false }
+        }
+        if (Build.VERSION.SDK_INT < 26) return
+        if (plan.silentTrack && keyLearnTrack == null) {
+            val track = KeyLearnSilentTrack()
+            if (track.start()) {
+                AppLog.d("AapService: key learning: silent track on")
+                keyLearnTrack = track
+            }
+        } else if (!plan.silentTrack && keyLearnTrack != null) {
+            AppLog.d("AapService: key learning: silent track off")
+            keyLearnTrack?.stop()
+            keyLearnTrack = null
+        }
+    }
+
     private fun shouldSyncAaMediaMetadata(): Boolean {
         return MediaSessionActivationPolicy.shouldSyncAaMetadata(
             isLoopbackSession = commManager.isLoopbackSession,
@@ -463,7 +503,7 @@ class AapService : Service() {
     fun nativeAttemptInFlight(): Boolean? =
         (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.isAttemptInFlight()
 
-    fun updateMediaSessionState(isPlaying: Boolean) {
+    fun updateMediaSessionState(isPlaying: Boolean, paused: Boolean = false) {
         if (!shouldActivateMediaSession()) {
             mediaSessionIsPlaying = false
             safeMediaSessionCall {
@@ -484,15 +524,8 @@ class AapService : Service() {
                 PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackStateCompat.ACTION_PLAY_PAUSE
 
-        var state: Int
-
-        if (isPlaying) {
-            state = PlaybackStateCompat.STATE_PLAYING
-            actions = actions or PlaybackStateCompat.ACTION_PAUSE
-        } else {
-            state = PlaybackStateCompat.STATE_STOPPED
-            actions = actions or PlaybackStateCompat.ACTION_PLAY
-        }
+        val state = MediaSessionStatePolicy.sessionState(isPlaying, paused)
+        actions = actions or if (isPlaying) PlaybackStateCompat.ACTION_PAUSE else PlaybackStateCompat.ACTION_PLAY
 
         safeMediaSessionCall {
             it.setPlaybackState(
@@ -503,7 +536,7 @@ class AapService : Service() {
             )
         }
         AppLog.d(
-            "MediaSession: State updated to ${if (isPlaying) "PLAYING" else "STOPPED"}, positionMs=$lastAaPlaybackPositionMs"
+            "MediaSession: State updated to ${if (isPlaying) "PLAYING" else if (paused) "PAUSED" else "STOPPED"}, positionMs=$lastAaPlaybackPositionMs"
         )
     }
 
@@ -564,6 +597,7 @@ class AapService : Service() {
             if (aaPresentationSession != null) clearAaPresentationMetadata()
             lastAaPlaybackPositionMs = 0L
             lastAaPlaybackIsPlaying = null
+            lastAaPlaybackPaused = false
             aaPresentationSession = session
         }
         return true
@@ -586,9 +620,12 @@ class AapService : Service() {
         val isPlayingFromStatus = resolveIsPlayingFromStatus(status)
         lastAaPlaybackIsPlaying = isPlayingFromStatus
         mediaSessionIsPlaying = isPlayingFromStatus
+        lastAaPlaybackPaused = MediaSessionStatePolicy.phonePaused(
+            if (status.hasState()) status.state else null, lastAaPlaybackPaused,
+        )
 
         if (!shouldSyncAaMediaMetadata()) return
-        updateMediaSessionState(isPlayingFromStatus)
+        updateMediaSessionState(isPlayingFromStatus, lastAaPlaybackPaused)
         lastAaMediaMetadata?.let { updateMediaNotification(it) }
     }
 
@@ -1262,9 +1299,9 @@ class AapService : Service() {
         // Handle immediate WiFi auto-start check (e.g. if already connected on boot/wake)
         WifiAutoStartReceiver.checkAndStart(this)
 
-        // Initialize MediaSession early and set it active immediately if allowed by policy.
-        // This ensures media button routing works even BEFORE an AA connection in remote mode,
-        // which is critical for keymap configuration and early button presses.
+        // Create the session early so it exists for the keymap and for early button presses.
+        // From API 26 the platform sends media keys to the app that played last, so an early
+        // setActive routes nothing there.
         if (mediaSession == null) {
             setupMediaSession()
         }
@@ -1273,6 +1310,9 @@ class AapService : Service() {
         if (shouldActivate) {
             updateMediaSessionState(false) // Set initial PlaybackState so system knows our actions
         }
+        carKeysManager.onLearnStateChanged = { applyKeyLearnState() }
+        selfLauncherManager.onActiveChanged = { applyKeyLearnState() }
+        applyKeyLearnState()
 
         commManager.onAaMediaMetadata = { meta, session -> onAaMediaMetadataFromPhone(meta, session) }
         commManager.onAaPlaybackStatus = { status, session -> onAaPlaybackStatusFromPhone(status, session) }
@@ -1421,6 +1461,7 @@ class AapService : Service() {
                         if (Esp32RelaySession.shouldNotifyProjection(this@AapService)) {
                             Esp32RelaySession.notifyProjection(true)
                         }
+                        (wifiLauncherManager.active as? WifiLauncherNative)?.onSessionSecured()
                         quiesceWirelessForWiredSession()
                         StationStandDown.onSessionLive(this@AapService, wifiLockHeldForMs())
                         projectionRaisesThisSession = 0
@@ -1440,6 +1481,7 @@ class AapService : Service() {
                             Esp32RelaySession.notifyProjection(true)
                         }
                         quiesceWirelessForWiredSession() // The flow is conflated: HandshakeComplete can be skipped.
+                        (wifiLauncherManager.active as? WifiLauncherNative)?.onSessionSecured()
                         StationStandDown.onSessionLive(this@AapService, wifiLockHeldForMs())
                         // Backstop for a skipped Connected; a no-op once onConnected released it.
                         stopDummyVpn(DummyVpnPolicy.Reason.SELF_MODE_SESSION_LIVE)
@@ -1594,7 +1636,8 @@ class AapService : Service() {
         // Link audio focus state changes to our MediaSession state
         commManager.onAudioFocusStateChanged = { isPlaying ->
             if (shouldActivateMediaSession()) {
-                updateMediaSessionState(isPlaying)
+                // The phone releases focus after a pause, so a focus loss must not turn PAUSED into STOPPED.
+                updateMediaSessionState(isPlaying, lastAaPlaybackPaused)
             }
         }
 
@@ -1751,6 +1794,26 @@ class AapService : Service() {
                     if (keyEvent != null) {
                         val actionStr = if (keyEvent.action == android.view.KeyEvent.ACTION_DOWN) "DOWN" else "UP"
                         AppLog.d("MediaButtonEvent: Received key ${keyEvent.keyCode} ($actionStr)")
+
+                        // While the keymap screen learns, the key goes to it and nowhere else.
+                        if (carKeysManager.isLearning) {
+                            if (KeyLearnPolicy.feedsLearnScreen(keyEvent.action, keyEvent.repeatCount)) {
+                                sendBroadcast(Intent(KeyIntent.action).apply {
+                                    setPackage(packageName)
+                                    putExtra(KeyLearnPolicy.EXTRA_ROUTE, "session")
+                                    putExtra(KeyIntent.extraEvent, keyEvent)
+                                })
+                            }
+                            return true
+                        }
+
+                        // Every edge and repeat stops here; a repeat DOWN would reach onSkipToNext otherwise.
+                        if (ProjectionKeyPolicy.isIgnored(settings.keyBindings, keyEvent.keyCode, "mediasession")) {
+                            if (keyEvent.action == android.view.KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+                                AppLog.d("MediaButtonEvent: Dropping ignored key ${keyEvent.keyCode}")
+                            }
+                            return true
+                        }
 
                         // Only handle ACTION_DOWN to prevent double triggers from standard Android behavior.
                         // Physical double triggers are handled by CommManager.sendKey deduplication.
@@ -1965,6 +2028,7 @@ class AapService : Service() {
             deliberate = state.isClean || state.isUserExit,
         )
         lastAaPlaybackIsPlaying = null
+        lastAaPlaybackPaused = false
         cachedAaAlbumArtBitmap = null
         mediaNotification.cancel()
         applyPlaceholderMediaMetadata()
@@ -1974,6 +2038,7 @@ class AapService : Service() {
         // the next connection. OpenHU keeps its session alive the entire service lifetime.
         safeMediaSessionCall { it.isActive = false }
         updateMediaSessionState(false)
+        applyKeyLearnState()
         if (superseded) {
             serviceScope.launch {
                 try {
@@ -2028,6 +2093,8 @@ class AapService : Service() {
                         // ordering below was written to prevent. Read off `active` afterwards, that
                         // ordering could never apply to this mode at all.
                         AppLog.i("AapService: Native AA user exit. Stopping active launcher.")
+                        // The stop below nulls `active`, so the exit is noted while it is still set.
+                        if (state.isUserExit) (wifiLauncherManager.active as? WifiLauncherNative)?.noteUserExit()
                         wifiLauncherManager.stop()
                         wirelessTornDown = true
                     }
@@ -2087,7 +2154,9 @@ class AapService : Service() {
                         settings.helperConnectionStrategy,
                         settings.nativeApStrategy,
                         settings.autoEnableHotspot,
-                        settings.hotspotTeardownProvenUnsafe
+                        settings.hotspotTeardownProvenUnsafe,
+                        LocalHotspotPolicy.source(Build.VERSION.SDK_INT, settings.useSystemHotspot) ==
+                            LocalHotspotPolicy.Source.LOCAL_ONLY
                     )
                     if (action != HotspotExitAction.NONE) {
                         // Stop watching an access point nobody is connecting over, either way: this
@@ -2125,6 +2194,8 @@ class AapService : Service() {
                                 "associated and Android Auto will keep retrying its wireless setup; " +
                                 "switch the hotspot off by hand, or end the session from the phone."
                         )
+                        // The launcher stop above closed the reservation.
+                        HotspotExitAction.RELEASE_LOCAL -> {}
                         HotspotExitAction.NONE -> {}
                     }
                 }
@@ -3479,6 +3550,10 @@ class AapService : Service() {
 
     @SuppressLint("WrongConstant")
     override fun onDestroy() {
+        carKeysManager.onLearnStateChanged = null
+        selfLauncherManager.onActiveChanged = null
+        if (Build.VERSION.SDK_INT >= 26) keyLearnTrack?.stop()
+        keyLearnTrack = null
         closeRetainedHct()
         AppLog.i("AapService destroying... (wakeLock held=${bootWakeLock?.isHeld == true})")
         FloatingButtonManager.removeOverlay(this)
@@ -3656,7 +3731,7 @@ class AapService : Service() {
             bluetoothReadable = readable,
             resolve = {
                 val paired = BluetoothHelper.pairedForNaming(
-                    BluetoothHelper.driverCandidates(this, settings.nativePreferredDeviceMac, settings.lastConnectedNativeMac)
+                    BluetoothHelper.driverCandidates(this, settings.nativePhonesList, settings.nativeProvenPhones)
                 )
                 if (given != null) NamedPhonePolicy.resolveMac(given, paired)
                 else NamedPhonePolicy.resolve(name ?: "", paired)
@@ -3795,6 +3870,7 @@ class AapService : Service() {
                     it.setMetadata(null)
                 }
                 updateMediaSessionState(false)
+                applyKeyLearnState()
             }
             ACTION_STOP_SELF_MODE        -> {
                 selfLauncherManager.stop(wasConnected = commManager.isConnected)
@@ -3921,7 +3997,11 @@ class AapService : Service() {
                         val launcher = wifiLauncherManager.active
 
                         if (launcher is WifiLauncherNative) {
-                            launcher.handshakeManager?.selectDriver(mac, intent?.getBooleanExtra(EXTRA_EXPLICIT_PICK, false) ?: false)
+                            launcher.handshakeManager?.selectDriver(
+                                mac,
+                                intent?.getBooleanExtra(EXTRA_EXPLICIT_PICK, false) ?: false,
+                                intent?.getBooleanExtra(EXTRA_PICK_FROM_PLAN, false) ?: false
+                            )
                         } else {
                             ToastUtils.showToast(this, "Native AA mode not active.")
                         }
@@ -4651,6 +4731,8 @@ class AapService : Service() {
         const val EXTRA_UI_HELD = "ui_held"
         const val EXTRA_MAC = "extra_mac"
         const val EXTRA_EXPLICIT_PICK = "extra_explicit_pick"
+        /** A pick the selector did not name (the WiFi button, a task): wake it as a pick, but do not learn it before SSL. */
+        const val EXTRA_PICK_FROM_PLAN = "extra_pick_from_plan"
         const val EXTRA_DEVICE_NAME = "extra_device_name"
         const val EXTRA_BY_COMMAND = "extra_by_command"
         const val EXTRA_ENDPOINT_ID = "extra_endpoint_id"

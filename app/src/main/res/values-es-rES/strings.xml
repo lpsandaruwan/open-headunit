@@ -75,6 +75,7 @@
     <string name="night_overlay_dismiss">Toca para volver a la proyección</string>
     <string name="night_overlay_meters">%1$d m</string>
     <string name="night_overlay_kilometers">%1$.1f km</string>
+    <string name="night_overlay_kilometers_whole">%1$d km</string>
     <string name="night_overlay_navigation">%1$s · %2$s</string>
     <string name="night_overlay_left">izquierda</string>
     <string name="night_overlay_right">derecha</string>
@@ -343,7 +344,7 @@
     <string name="auto_connect_help">Estos métodos se ejecutan automáticamente al abrir la app. Activa los que quieras y arrastra para ordenarlos. Se usará el primer método activado que funcione.</string>
     <string name="auto_connect_screen_help">Define cómo se conecta la aplicación por sí sola al abrirse. Activa los métodos que quieras y arrástralos al orden en que se probarán. Se usa el primero que funcione. El retraso da tiempo a que el WiFi despierte en una unidad lenta. Nada de esto cambia una conexión que inicies tú. Guardar aplica los cambios.</string>
     <string name="dpi_screen_help">Define la densidad de píxeles con la que dibuja Android Auto. Un DPI más alto agranda los iconos y el texto, y cabe menos en pantalla. Un DPI más bajo los reduce, y cabe más. Automático usa la densidad de este dispositivo. El nuevo valor se aplica en la próxima conexión.</string>
-    <string name="keymap_screen_help">Asigna las teclas y botones de esta unidad a acciones: una tecla de Android Auto, una acción de la pantalla de proyección o abrir una app. Toca Añadir asignación de tecla, pulsa la tecla y elige la acción. Toca una asignación para cambiarla o quitarla. Restablecer borra todas las asignaciones.</string>
+    <string name="keymap_screen_help">Asigna las teclas y botones de esta unidad a acciones: una tecla de Android Auto, una acción de la pantalla de proyección o abrir una app. Toca Añadir asignación de tecla, pulsa la tecla y elige la acción. Toca una asignación para cambiarla o quitarla. No hacer nada ignora la tecla en todas las rutas físicas. Restablecer borra todas las asignaciones.</string>
     <string name="customization_screen_help">Cambia el aspecto de la pantalla de inicio de esta aplicación: la imagen de fondo, los colores y el tamaño de los cuatro botones, y el tamaño del texto. El ajuste nocturno controla el fondo en modo oscuro. Nada de esto cambia lo que Android Auto muestra en la proyección.</string>
     <string name="loading_screen_screen_help">Define la imagen o el vídeo corto que se muestra mientras arranca Android Auto. Elige una imagen o un vídeo de hasta 10 MB, escálalo para ajustarlo a la pantalla y repite las animaciones cortas en bucle. También puedes ocultar el texto de inicio. Eliminar vuelve a la pantalla predeterminada.</string>
     <string name="auto_connect_priority">Prioridad %d</string>
@@ -354,6 +355,9 @@
     <string name="auto_connecting_single_usb">Conectando automáticamente con el dispositivo USB…</string>
     <string name="video_codec">Códec de vídeo</string>
     <string name="video_codec_help">Elige el formato de vídeo que envía el móvil. Auto deja que la aplicación elija entre lo que esta unidad puede decodificar. H.265 da una imagen más nítida con la misma tasa de datos. H.264 funciona en todos los decodificadores. Cámbialo si la imagen se entrecorta o se queda negra. La elección se aplica desde la próxima conexión.</string>
+    <string name="gal_compatibility_mode">Modo de compatibilidad (GAL 1.2)</string>
+    <string name="gal_compatibility_mode_summary">Solicita solo la versión original del protocolo. Se aplica en la próxima conexión.</string>
+    <string name="gal_compatibility_mode_help">La aplicación solicita al móvil GAL 6.1 y, si Android Auto en el móvil responde con una versión anterior, solicita 1.6. Esas versiones habilitan funciones más recientes de audio, vídeo y visualización. Activa este modo solo si el móvil se conecta, pero luego no funciona bien. En ese caso, la aplicación solicita GAL 1.2 como en las versiones anteriores, sin esas funciones. GAL es el protocolo de proyección, no la versión de Android ni la de la aplicación Android Auto. Se aplica en la próxima conexión.</string>
     <string name="fps_limit">Límite de FPS</string>
     <string name="fps_limit_help">La mayor velocidad de fotogramas que esta unidad pide a Android Auto. 60 da un movimiento más fluido, pero necesita más ancho de banda y potencia del decodificador. Elige 30 si la imagen se retrasa o se entrecorta. Se aplica en la próxima conexión.</string>
     <string name="save">Guardar</string>
@@ -390,7 +394,7 @@
     <string name="attach_hw_dsp_equalizer_description">Añade un efecto de ecualizador ficticio a la sesión de audio para forzar el enrutamiento por DSP de hardware en determinadas unidades. Déjalo desactivado si usas ViPER4Android / ViperFX o si el sonido suena apagado en versiones antiguas de Android.</string>
     <string name="attach_hw_dsp_equalizer_summary">Añade un ecualizador ficticio para forzar el enrutamiento por DSP de hardware en algunas unidades.</string>
     <string name="audio_volume_offset">Compensación del volumen de audio</string>
-    <string name="audio_volume_offset_help">Define el volumen de tres flujos de audio de Android Auto en esta unidad: multimedia, indicaciones de navegación y sonidos del sistema. Cada uno va de 0 % a 200 %. Con 100 %, un flujo suena tal como lo envía el móvil. Úsalo para equilibrar la navegación y la música.</string>
+    <string name="audio_volume_offset_help" formatted="false">Define el volumen de tres flujos de audio de Android Auto en esta unidad: multimedia, indicaciones de navegación y sonidos del sistema. Cada uno va de 0 % a 200 %. Con 100 %, un flujo suena tal como lo envía el móvil. Úsalo para equilibrar la navegación y la música.</string>
     <string name="mic_input_source">Fuente del micrófono</string>
     <string name="mic_input_source_description">Elige la fuente de audio del micrófono.</string>
     <string name="mic_input_source_help">Elige la fuente de audio de Android desde la que graba la app. «Predeterminado» deja decidir al sistema. «Micrófono» graba el sonido sin procesar. «Reconocimiento de voz» y «Comunicación de voz» añaden los filtros de ruido y eco del sistema. «Auriculares Bluetooth» graba con unos auriculares Bluetooth. Cámbiala si el móvil no te oye. Si Android Auto está conectado, guardar un cambio detiene la sesión.</string>
@@ -449,6 +453,7 @@
     <string name="key_assigned">\'%1$s\' asignada a \'%2$s\'</string>
     <string name="action_picker_title">Elegir acción</string>
     <string name="action_remove_binding">Quitar asignación</string>
+    <string name="key_do_nothing">No hacer nada</string>
     <string name="action_section_projection">Pantalla de proyección</string>
     <string name="action_section_aa_keys">Teclas de Android Auto</string>
     <string name="action_section_apps">Aplicaciones</string>
@@ -700,6 +705,14 @@
     <string name="server_mode_manual">Manual</string>
     <string name="server_mode_auto">Automático</string>
     <string name="server_mode_help">Automático busca en la red el servidor de la unidad en el móvil y se conecta solo. Manual no busca. Te conectas desde la lista de redes o con la dirección del móvil.</string>
+    <string name="headunit_server_network_label">Método de conexión</string>
+    <string name="headunit_server_network_phone">Zona del teléfono</string>
+    <string name="headunit_server_network_unit">Zona de la unidad</string>
+    <string name="headunit_server_network_shared">Wi-Fi común</string>
+    <string name="headunit_server_network_help">Qué Wi-Fi comparten el teléfono y esta unidad. Zona del teléfono: esta unidad se une a la zona Wi-Fi del teléfono. Hasta entonces, la búsqueda del teléfono espera, y Conectar por WiFi busca primero la zona Wi-Fi. Zona de la unidad: el teléfono se une al punto de acceso de esta unidad. Wi-Fi común: ambos están en el mismo router y nada cambia.</string>
+    <string name="headunit_server_auto_wifi_scan">Buscar la zona Wi-Fi automáticamente</string>
+    <string name="headunit_server_auto_wifi_scan_summary">Mientras se muestra el inicio y no hay Wi-Fi conectado.</string>
+    <string name="headunit_server_auto_wifi_scan_help">Mientras se muestra la pantalla de inicio y esta unidad no está en ninguna red Wi-Fi, pide a Android una búsqueda de Wi-Fi: enseguida, cada 35 segundos durante dos minutos y luego una vez por minuto. Así la unidad se une antes a la zona Wi-Fi del teléfono. Android permite cuatro búsquedas en dos minutos y ninguna en segundo plano.</string>
 
     <string name="helper_strategy_label">Estrategia de conexión (Helper)</string>
     <string name="helper_strategy_help">Elige cómo comparten red el móvil y esta unidad en el modo Wireless Helper. WiFi Común usa una red que ambos ya comparten. WiFi Direct crea un enlace privado. Dispositivos cercanos están en beta. Punto de acceso del móvil se une al punto de acceso del móvil. Punto de acceso de la radio convierte esta unidad en el punto de acceso. Cámbialo si el móvil no encuentra esta unidad.</string>
@@ -1022,16 +1035,10 @@
     <string name="onb_automation_more_hint">Encontrarás más opciones en los ajustes de conexión automática y de inicio automático.</string>
     <string name="onb_dpi_help">Un DPI más alto agranda los iconos y el texto de Android Auto, por lo que cabe menos en pantalla. Un DPI más bajo los hace más pequeños y cabe más. Se aplica al conectar Android Auto.</string>
     <string name="onb_change_later">Puedes cambiar esto más tarde en Ajustes.</string>
-    <string name="dpi_automatic">Automático</string>
-    <string name="dpi_automatic_desc">Usar la densidad del dispositivo.</string>
-    <string name="dpi_widescreen_hint">Con %1$d DPI o menos, Android Auto muestra el mapa con una tarjeta multimedia al lado, y el texto se ve más pequeño.</string>
-    <string name="dpi_automatic_desc_canvas">Usa %1$d DPI para %2$s, un lienzo de %3$dx%4$d dp.</string>
     <string name="dpi_row_value_format">%1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_auto_format">Automático: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, se envía como %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesita un lienzo de al menos 748x450 dp, así que %1$d DPI se envía como %2$d.</string>
-    <string name="dpi_clamped_note_portrait">En vertical, Google Maps en Android Auto ignora el tacto en un lienzo de menos de 730 dp de ancho, así que %1$d DPI se envía como %2$d.</string>
-    <string name="dpi_portrait_override_note">%1$d DPI se envía tal como se eligió. En vertical, Google Maps en Android Auto puede ignorar el tacto por encima de %2$d DPI.</string>
     <string name="dpi_floor_override_note">%1$d DPI se envía tal como se eligió. Por encima de %2$d DPI el lienzo es menor que los 748x450 dp que necesita Android Auto, y puede mostrar un diseño reducido.</string>
     <string name="onb_conn_usb_label">USB (o adaptador)</string>
     <string name="onb_connection_self_detail">El modo autónomo ejecuta Android Auto en este dispositivo sin conectar un móvil.</string>
@@ -1047,7 +1054,6 @@
     <string name="resolution_use_anyway">Usar de todas formas</string>
     <string name="resolution_use_recommended">Usar la recomendada</string>
     <string name="dpi_input_hint">DPI</string>
-    <string name="onb_dpi_huge">Enorme</string>
     <string name="onb_vehicle_title">Tu coche</string>
     <string name="onb_vehicle_input_hint">Marca o nombre</string>
     <string name="onb_vehicle_help_aa">Este nombre se envía a Android Auto. Aparece en el historial de conexiones de tu teléfono y en la pantalla de bienvenida de Android Auto.</string>
@@ -1079,7 +1085,6 @@
     <string name="perm_write_settings_help">Permite a la aplicación activar automáticamente el punto de acceso Wi-Fi para las conexiones inalámbricas.</string>
     <string name="perm_storage_title">Almacenamiento</string>
     <string name="perm_storage_help">Necesario para hacer copias de seguridad y restaurar tus ajustes, y para elegir una imagen de carga personalizada.</string>
-    <string name="onb_dpi_recommended">Recomendado para tu pantalla: %1$d dpi</string>
     <string name="onb_ready_loading_intro">Una cosa más: ahora puedes configurar una pantalla de carga personalizada, que se muestra mientras el coche se conecta.</string>
     <string name="onb_ready_loading_button">Configurar una pantalla de carga</string>
 
@@ -1150,10 +1155,6 @@
         <item>Volkswagen</item>
         <item>Volvo</item>
     </string-array>
-    <string name="dpi_size_s">S</string>
-    <string name="dpi_size_m">M</string>
-    <string name="dpi_size_l">L</string>
-    <string name="dpi_size_xl">XL</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="pixel_aspect_ratio">Relación de aspecto de píxel</string>
     <string name="pixel_aspect_ratio_help">Cambia esto solo si los círculos se ven como óvalos en esta pantalla. Ocurre cuando los píxeles del panel no son cuadrados. 10000 significa píxeles cuadrados.</string>
@@ -1280,6 +1281,10 @@
     <string name="connection_issue_banner_bt_silent">Tu teléfono se conectó por Bluetooth, pero el Bluetooth de esta unidad no pudo enviarle nada. Toca para elegir un modo que no lo necesite, como Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">Tu teléfono no supo a qué red unirse, porque esta unidad no compartió su dirección WiFi. Activa la ubicación, o toca para introducir la dirección a mano.</string>
     <string name="connection_issue_banner_hotspot_off">El punto de acceso de esta unidad está apagado, así que tu teléfono no tenía red a la que unirse. Actívalo, o toca para que la app lo active.</string>
+    <string name="connection_issue_banner_local_hotspot">Esta unidad no ha podido iniciar su propio punto de acceso, así que tu teléfono no tenía ninguna red a la que unirse. Toca para activar «Usar el punto de acceso del sistema».</string>
+    <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
+    <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no necesita configuración.</string>
+    <string name="use_system_hotspot_help">Desactivado: en Android 8 y posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz, banda y canal no sirven entonces para nada, así que se ocultan. Tus valores siguen guardados. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes indicar el nombre, la contraseña y la interfaz a mano.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidad no pudo crear la red WiFi Direct para tu teléfono. Prueba a desconectarla de otra red WiFi, o toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Otra app sigue apagando WiFi Direct, normalmente una app de proyección preinstalada como ZLink o CarLife. Desactívala, o toca para usar el punto de acceso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidad no comparte con la app el nombre ni la contraseña de su punto de acceso. Toca para introducirlos a mano.</string>
@@ -1338,8 +1343,15 @@
     <string name="failed_aa_not_system">Error: ¡Android Auto no está instalado como aplicación del sistema!</string>
     <string name="failed_aa_not_installed">Error: ¡Android Auto no está instalado!</string>
     <string name="raise_projection_during_call">Permanecer en Android Auto durante las llamadas</string>
-    <string name="raise_projection_during_call_description">Solo Modo autónomo. Devuelve la proyección sobre la pantalla de llamada del teléfono para contestar y colgar las llamadas desde la interfaz de Android Auto.</string>
-    <string name="raise_projection_during_call_summary">Solo en el modo autónomo. Muestra la proyección sobre la pantalla de llamada del móvil.</string>
+    <string name="raise_projection_during_call_description">En modo autónomo, devuelve la proyección sobre la pantalla de llamada del teléfono para contestar y colgar las llamadas desde la interfaz de Android Auto. En unidades FYT, pide a la unidad que no muestre su propia barra ni pantalla de llamada mientras Android Auto está en primer plano. Puede no funcionar en todas las unidades ni versiones de firmware.</string>
+    <string name="raise_projection_during_call_summary">Modo autónomo y unidades FYT. Oculta la pantalla de llamada. Puede fallar.</string>
+    <string name="show_over_lock_screen">Mostrar sobre la pantalla de bloqueo</string>
+    <string name="show_over_lock_screen_summary">El mapa y las indicaciones siguen visibles con bloqueo. Toques y botones no hacen nada.</string>
+    <string name="show_over_lock_screen_help">Muestra la imagen de Android Auto sobre la pantalla de bloqueo, para leer el mapa y las indicaciones sin desbloquear. Mientras esta unidad esté bloqueada, nada llega al teléfono: se retienen los toques, los botones, el control giratorio y el botón de voz, y el mapa pasa al frente. Pulsa Atrás para desbloquear con tu PIN, patrón o contraseña; después todo funciona como siempre. La música, las llamadas y el asistente de voz del propio teléfono no se ven afectados.</string>
+    <string name="show_over_lock_screen_locked_toast">Bloqueado. Pulsa Atrás para desbloquear.</string>
+    <string name="night_overlay_while_locked">Superposición nocturna con bloqueo</string>
+    <string name="night_overlay_while_locked_summary">Reloj, próximo giro y pista en lugar del mapa.</string>
+    <string name="night_overlay_while_locked_help">Mientras esta unidad esté bloqueada, muestra la superposición nocturna en lugar de la imagen de Android Auto: el reloj, el próximo giro y la pista en reproducción sobre un fondo oscuro. El mapa, los lugares guardados y los avisos emergentes de Android Auto, como el nombre de quien llama, quedan tapados. Al desbloquear vuelve la imagen. Solo cambia lo que muestra esta unidad y no envía nada al teléfono. El tamaño del texto, el fondo y las líneas mostradas son los ajustes de la superposición nocturna en “Gestos”.</string>
     <string name="audio_stream_settings">Flujos de audio</string>
     <string name="audio_stream_settings_description">Elige el flujo del sistema en el que suena cada canal de Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envía el audio por tres canales: Multimedia, Guía y Sonidos del sistema. Cada uno llega a la unidad por un flujo del sistema, y el flujo que elijas determina qué tecla de volumen lo controla y, en muchas unidades, si el amplificador se activa para él. Usa el botón del altavoz para oír un tono de prueba en el flujo antes de guardar.</string>
@@ -1393,11 +1405,9 @@
     <string name="native_driver_selection_mode_off">Desactivado</string>
     <string name="native_driver_selection_mode_auto">Automático</string>
     <string name="native_driver_selection_mode_always">Preguntar siempre</string>
-    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué móvil usar, si más de un móvil emparejado puede ser el del conductor. Desactivado: la app nunca pregunta al abrirse, y el botón WiFi conecta el móvil más probable. Automático: la app pregunta solo si no sabe cuál es el del conductor. Si hay un móvil conectado por Bluetooth, usa ese. Preguntar siempre: la app pregunta cada vez que se abre con más de un móvil emparejado. El más probable es el conectado, luego «Teléfono preferido» y luego el último usado.</string>
+    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué móvil usar. Desactivado: nunca pregunta, y el botón WiFi conecta el móvil más probable. Automático: pregunta solo cuando hay más de un móvil emparejado. Si hay un móvil conectado por Bluetooth, o solo uno conocido, usa ese. Preguntar siempre: pregunta en cada inicio con más de un móvil emparejado. Mientras la lista está abierta, ningún móvil se conecta hasta que elijas uno o termine la cuenta atrás. Si hay dos móviles conectados, el más probable es el que está más arriba en la lista de móviles.</string>
     <string name="native_driver_selection_timeout">Cuenta atrás de conexión automática</string>
     <string name="native_driver_selection_timeout_help">Cuando se abre la lista de conductores, hace una cuenta regresiva y luego se conecta al móvil más probable. Esto define la cuenta regresiva, de 3 a 30 segundos. Pulsa un móvil antes del final para elegirlo tú.</string>
-    <string name="native_driver_preferred_device">Teléfono preferido</string>
-    <string name="native_driver_preferred_device_help">El móvil que la app elige primero cuando más de un móvil vinculado puede ser el del conductor. Si solo hay un móvil conectado por Bluetooth, la app elige ese. Con «Ninguno», la app elige el último móvil que se conectó. La lista solo muestra móviles.</string>
     <string name="switch_driver">Cambiar de teléfono</string>
     <string name="driver_device_connected">En el vehículo / Conectado</string>
     <string name="driver_device_paired">Emparejado</string>
@@ -1411,12 +1421,14 @@
     <string name="no_paired_bt_devices">No se encontraron dispositivos Bluetooth emparejados</string>
     <string name="auto_disconnect_bt_label">Desconexión automática con Bluetooth</string>
     <string name="select_bt_disconnect_device">Selecciona el dispositivo Bluetooth que supervisar</string>
-    <string name="native_poke_bt_label">Dispositivo a despertar para Android Auto inalámbrico</string>
-    <string name="native_poke_bt_help">En el modo inalámbrico Native Android Auto, esta unidad despierta Android Auto en el móvil. Se conecta un momento al perfil de manos libres Bluetooth del móvil, y el móvil inicia su configuración inalámbrica. Elige aquí tu móvil. La lista solo muestra móviles. Si no eliges nada, la fila de abajo decide si se despiertan todos los dispositivos vinculados.</string>
-    <string name="select_bt_poke_device">Seleccionar dispositivo Bluetooth para despertar</string>
-    <string name="native_poke_all_paired_label">Despertar todos los dispositivos emparejados</string>
-    <string name="native_poke_all_paired_description">Sin ningún dispositivo elegido arriba, se conecta brevemente a cada dispositivo emparejado para iniciar Android Auto. Desactívalo para no despertar ninguno hasta que elijas uno.</string>
-    <string name="native_poke_all_paired_summary">Si no hay ningún dispositivo elegido, despierta todos los dispositivos emparejados.</string>
+    <string name="native_phones_label">Móviles para Android Auto inalámbrico</string>
+    <string name="native_phones_help">En el modo Native Android Auto, esta unidad activa Android Auto en el móvil mediante el perfil de manos libres Bluetooth del móvil. Ordena tus móviles en el orden en que quieres que se prueben. El primero es el móvil preferido. Después se prueba un móvil que ya se haya conectado antes y, por último, cada uno de los demás móviles emparejados. La lista también decide qué móvil se conecta primero. Mientras un móvil más arriba en la lista está conectado por Bluetooth, un móvil más abajo o que no está en la lista espera hasta 20 segundos.</string>
+    <string name="native_phones_all">Se activa cada móvil emparejado, el más reciente primero</string>
+    <string name="native_phones_edit">Editar móviles</string>
+    <string name="native_phones_empty_message">No hay ningún móvil en la lista. Se activa cada móvil emparejado, el más reciente primero.</string>
+    <string name="native_phones_only_label">Solo estos móviles</string>
+    <string name="native_phones_only_summary">Activar y elegir solo los móviles de la lista de arriba.</string>
+    <string name="native_phones_only_help">Si lo activas, la unidad activa por sí sola solo los móviles de la lista de arriba. Un móvil que elijas a mano se activa igualmente. Si la lista está vacía, este interruptor no tiene efecto.</string>
     <string name="auto_disconnect_bt_delay_label">Esperar antes de desconectar</string>
     <string name="auto_disconnect_bt_delay_help">Define cuánto espera la app, después de que desaparece el Bluetooth de un dispositivo vigilado, antes de finalizar la sesión. Si el dispositivo vuelve en ese tiempo, la sesión continúa. Configura unos segundos si la conexión se corta un momento mientras se reconectan sus perfiles. Con 0, la sesión termina de inmediato. El límite es de 3600 segundos.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d s</string>
@@ -1488,16 +1500,16 @@
     <string name="pref_enable_floating_button_help">Muestra un botón flotante sobre el launcher del fabricante y otras apps para volver rápido a Open Headunit.</string>
     <string name="pref_floating_button_connection_status_title">Indicador de estado de conexión</string>
     <string name="pref_floating_button_connection_status_summary">Atenúa el botón mientras haya un móvil conectado.</string>
-    <string name="pref_floating_button_connection_status_help">Usa la Opacidad sin conexión cuando no hay ningún teléfono conectado y se atenúa hasta la Opacidad del botón flotante mientras hay uno conectado. Al 0 %, el botón se oculta y deja pasar los toques.</string>
+    <string name="pref_floating_button_connection_status_help" formatted="false">Usa la Opacidad sin conexión cuando no hay ningún teléfono conectado y se atenúa hasta la Opacidad del botón flotante mientras hay uno conectado. Al 0 %, el botón se oculta y deja pasar los toques.</string>
     <string name="pref_floating_button_size_title">Tamaño del botón flotante</string>
     <string name="pref_floating_button_size_help">El tamaño del botón flotante, de 32 a 120 dp. Un botón más grande es más fácil de tocar mientras conduces.</string>
     <string name="pref_floating_button_opacity_title">Opacidad del botón flotante</string>
     <string name="pref_floating_button_opacity_help">Qué tan sólido se ve el botón flotante, de 10 % a 100 %. Con el indicador de estado de conexión activado, este valor se aplica solo mientras hay un móvil conectado.</string>
     <string name="pref_floating_button_disconnected_opacity_title">Opacidad sin conexión</string>
-    <string name="pref_floating_button_disconnected_opacity_help">Qué tan sólido se ve el botón flotante mientras no hay un móvil conectado. Con 0 %, el botón se oculta y los toques pasan a la pantalla de abajo.</string>
+    <string name="pref_floating_button_disconnected_opacity_help" formatted="false">Qué tan sólido se ve el botón flotante mientras no hay un móvil conectado. Con 0 %, el botón se oculta y los toques pasan a la pantalla de abajo.</string>
     <string name="pref_floating_button_x_title">Posición horizontal (X)</string>
     <string name="pref_floating_button_y_title">Posición vertical (Y)</string>
-    <string name="pref_floating_button_position_help">Dónde está el botón flotante en la pantalla. En X, 0 % es el borde izquierdo y 100 % el borde derecho. En Y, 0 % es el borde superior y 100 % el borde inferior. El botón siempre queda completo en la pantalla.</string>
+    <string name="pref_floating_button_position_help" formatted="false">Dónde está el botón flotante en la pantalla. En X, 0 % es el borde izquierdo y 100 % el borde derecho. En Y, 0 % es el borde superior y 100 % el borde inferior. El botón siempre queda completo en la pantalla.</string>
     <string name="pref_aa_exit_action_title">Acción al salir de Android Auto</string>
     <string name="pref_aa_exit_action_summary">Acción al tocar Salir en el menú de apps de Android Auto.</string>
     <string name="pref_aa_exit_action_help">Elige qué pasa al tocar Salir en Android Auto. «Volver al launcher del fabricante» muestra la pantalla de inicio de esta unidad. «Volver al inicio de la app» muestra el inicio de esta app. Con estas dos, el móvil sigue conectado. «Desconectar sesión» finaliza la sesión. Si esta app es el launcher del vehículo, «Volver al launcher del fabricante» actúa como «Volver al inicio de la app».</string>
@@ -1719,6 +1731,15 @@
     <string name="onb_launcher_reopen_note">Reabrir al reconectar no se aplica mientras Open Headunit sea la aplicación de inicio, porque la radio ya vuelve a ella. Vuelve a funcionar si desactivas el lanzador del coche.</string>
     <string name="onb_summary_launcher_home">Lanzador: Open Headunit es la aplicación de inicio</string>
     <string name="onb_summary_launcher_registered">Lanzador: registrado como aplicación de inicio</string>
+    <string name="dpi_pane_map_and_media">Mapa y multimedia</string>
+    <string name="dpi_pane_one_app">Una aplicación</string>
+    <string name="dpi_pane_compact">Compacto</string>
+    <string name="dpi_pane_map_over_media">Mapa sobre multimedia</string>
+    <string name="dpi_layout_step_title">1. Diseño</string>
+    <string name="dpi_size_step_title">2. Tamaño de texto e iconos</string>
+    <string name="dpi_expected_format">Esperado: %1$s</string>
+    <string name="dpi_edge_note">Grande y Automático están en el límite del diseño. Si tu móvil muestra otro diseño en ese punto, elige Medio.</string>
+    <string name="dpi_row_named_format">%1$s, %2$s</string>
     <string name="home_pages_hint_title">Mantén pulsado un espacio vacío</string>
     <string name="home_pages_hint_body">Así añades una página para tus widgets, o quitas una.</string>
     <string name="home_pages_hint_got_it">Entendido</string>
@@ -1888,4 +1909,17 @@
     <string name="usb_wireless_dongle_help">Actívalo si te conectas mediante un adaptador USB inalámbrico como AAWireless o Carlinkit. Open Headunit no puede distinguir un adaptador de un cable, por lo que esta opción cambia las etiquetas de la pantalla de inicio a inalámbrico.</string>
     <string name="home_subtitle_usb_dongle">De forma inalámbrica</string>
     <string name="home_action_connect_wireless_dongle">Conectar de forma inalámbrica</string>
+    <string name="home_wifi_not_connected">Wi-Fi no conectado</string>
+    <string name="home_wifi_off">El Wi-Fi está apagado</string>
+    <string name="home_wifi_connected_unnamed">Wi-Fi conectado</string>
+    <string name="home_wifi_scanning">Buscando…</string>
+    <string name="home_wifi_band_24">2,4 GHz</string>
+    <string name="home_wifi_band_5">5 GHz</string>
+    <string name="home_wifi_band_6">6 GHz</string>
+    <string name="home_wifi_signal">%1$d %%</string>
+    <string name="home_wifi_status_description">Wi-Fi: %1$s</string>
+    <string name="home_hotspot_waiting">Esperando la zona Wi-Fi del teléfono…</string>
+    <string name="home_hotspot_not_found">No hay Wi-Fi conectado. ¿Está activa la zona Wi-Fi del teléfono?</string>
+    <string name="home_wifi_hotspot_hint">¿Está activa la zona Wi-Fi del teléfono?</string>
+    <string name="home_wifi_off_hint">Actívalo para conectar</string>
 </resources>

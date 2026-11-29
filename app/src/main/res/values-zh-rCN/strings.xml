@@ -74,6 +74,7 @@
     <string name="night_overlay_dismiss">点按返回投屏</string>
     <string name="night_overlay_meters">%1$d 米</string>
     <string name="night_overlay_kilometers">%1$.1f 公里</string>
+    <string name="night_overlay_kilometers_whole">%1$d 公里</string>
     <string name="night_overlay_navigation">%1$s · %2$s</string>
     <string name="night_overlay_left">左</string>
     <string name="night_overlay_right">右</string>
@@ -341,7 +342,7 @@
     <string name="auto_connect_help">这些方式会在应用打开时自动执行。启用您想要的方式，然后拖动以设置顺序。系统会使用第一个成功的已启用方式。</string>
     <string name="auto_connect_screen_help">设置应用打开时如何自动连接。开启所需的方式，并拖动排列尝试顺序。使用第一个成功的方式。延迟可让速度较慢的车机有时间唤醒 Wi-Fi。这里的设置不会影响你自己发起的连接。点按“保存”即可应用更改。</string>
     <string name="dpi_screen_help">设置 Android Auto 绘制时使用的像素密度。DPI 越高，图标和文字越大，屏幕容纳的内容越少。DPI 越低，图标和文字越小，容纳的内容越多。“自动”使用本设备的密度。新值将在下次连接时生效。</string>
-    <string name="keymap_screen_help">将本车机的按键绑定到操作：Android Auto 按键、投屏界面操作或启动应用。点按“添加按键绑定”，按下按键，然后选择操作。点按某个绑定可更改或移除它。“重置”会移除所有绑定。</string>
+    <string name="keymap_screen_help">将本车机的按键绑定到操作：Android Auto 按键、投屏界面操作或启动应用。点按“添加按键绑定”，按下按键，然后选择操作。点按某个绑定可更改或移除它。“不执行任何操作”会在所有物理途径上忽略该按键。“重置”会移除所有绑定。</string>
     <string name="customization_screen_help">更改本应用主屏幕的外观：背景图片、四个按钮的颜色和大小，以及文字大小。夜间设置控制深色模式下的背景。这些都不会改变 Android Auto 在投屏中显示的内容。</string>
     <string name="loading_screen_screen_help">设置 Android Auto 启动时显示的图片或短视频。可选择不超过 10 MB 的图片或视频，缩放以适应屏幕，并循环播放短动画。也可以隐藏启动文字。“移除”会恢复默认屏幕。</string>
     <string name="auto_connect_priority">优先级 %d</string>
@@ -352,6 +353,9 @@
     <string name="auto_connecting_single_usb">正在自动连接 USB 设备…</string>
     <string name="video_codec">视频编解码器</string>
     <string name="video_codec_help">选择手机发送的视频格式。“自动”由应用在本车机能解码的格式中选择。H.265 在相同码率下画面更清晰。H.264 适用于所有解码器。画面卡顿或一直发黑时再更改。所选格式将从下次连接起生效。</string>
+    <string name="gal_compatibility_mode">兼容模式 (GAL 1.2)</string>
+    <string name="gal_compatibility_mode_summary">仅请求最初的协议版本。下次连接时生效。</string>
+    <string name="gal_compatibility_mode_help">应用向手机请求 GAL 6.1；如果手机上的 Android Auto 回复的是较旧的版本，应用会请求 1.6。这两个版本支持更新的音频、视频和显示功能。仅在手机能连接但连接后运行异常时开启此模式。开启后，应用会像早期版本一样请求 GAL 1.2，上述功能将不可用。GAL 是投屏协议，不是 Android 系统或 Android Auto 应用的版本。下次连接时生效。</string>
     <string name="fps_limit">帧率上限 (FPS)</string>
     <string name="fps_limit_help">本机向 Android Auto 请求的最高帧率。60 的动画更流畅，但需要更多带宽和解码能力。如果画面延迟或卡顿，请选择 30。下次连接时生效。</string>
     <string name="save">保存</string>
@@ -388,7 +392,7 @@
     <string name="attach_hw_dsp_equalizer_description">在音频会话中附加一个虚拟均衡器效果，以在特定车机上强制使用硬件 DSP 路由。如果使用 ViPER4Android / ViperFX，或在旧版 Android 上声音发闷，请保持关闭。</string>
     <string name="attach_hw_dsp_equalizer_summary">挂接一个虚拟均衡器，在部分设备上强制使用硬件 DSP 路由。</string>
     <string name="audio_volume_offset">音频音量偏移</string>
-    <string name="audio_volume_offset_help">设置本机上三种 Android Auto 音频流的音量：媒体、导航语音和系统提示音。每种范围为 0% 到 200%。100% 按手机发送的原样播放。可用来平衡导航和音乐的音量。</string>
+    <string name="audio_volume_offset_help" formatted="false">设置本机上三种 Android Auto 音频流的音量：媒体、导航语音和系统提示音。每种范围为 0% 到 200%。100% 按手机发送的原样播放。可用来平衡导航和音乐的音量。</string>
     <string name="mic_input_source">麦克风输入源</string>
     <string name="mic_input_source_description">选择麦克风的音频源。</string>
     <string name="mic_input_source_help">选择应用录音所用的 Android 音频来源。“默认”由系统决定。“麦克风”录制原始声音。“语音辨识”和“语音通讯”会加入系统自带的降噪和回声过滤。“蓝牙耳机”通过蓝牙耳机录音。如果手机听不到您的声音，请更改。如果 Android Auto 已连接，保存更改会停止会话。</string>
@@ -447,6 +451,7 @@
     <string name="key_assigned">\'%1$s\' 已分配给 \'%2$s\'</string>
     <string name="action_picker_title">选择操作</string>
     <string name="action_remove_binding">移除绑定</string>
+    <string name="key_do_nothing">不执行任何操作</string>
     <string name="action_section_projection">投屏界面</string>
     <string name="action_section_aa_keys">Android Auto 按键</string>
     <string name="action_section_apps">应用</string>
@@ -699,6 +704,14 @@
     <string name="server_mode_manual">手动</string>
     <string name="server_mode_auto">自动</string>
     <string name="server_mode_help">“自动”会在网络中搜索手机上的车机服务器并自动连接。“手动”不搜索。你可以从网络列表连接，或使用手机的地址连接。</string>
+    <string name="headunit_server_network_label">连接方式</string>
+    <string name="headunit_server_network_phone">手机热点</string>
+    <string name="headunit_server_network_unit">本机热点</string>
+    <string name="headunit_server_network_shared">共用 WLAN</string>
+    <string name="headunit_server_network_help">手机和本机共用哪个 WLAN。手机热点：本机连接手机的热点。在连上之前，查找手机会等待，“通过 WiFi 连接”会先扫描热点。本机热点：手机连接本机的接入点。共用 WLAN：两者连在同一个路由器上，一切照旧。</string>
+    <string name="headunit_server_auto_wifi_scan">自动扫描热点</string>
+    <string name="headunit_server_auto_wifi_scan_summary">主屏幕显示中且未连接 WLAN 时。</string>
+    <string name="headunit_server_auto_wifi_scan_help">主屏幕显示中且本机未连接任何 WLAN 网络时，会请求 Android 扫描 WLAN：立即一次，两分钟内每 35 秒一次，之后每分钟一次。这样本机能更快连上手机热点。Android 允许两分钟内扫描四次，后台不允许扫描。</string>
 
     <string name="helper_strategy_label">助手连接策略</string>
     <string name="helper_strategy_help">选择在唤醒助手模式下手机与本车机如何共用网络。“普通 Wifi”使用双方已共用的网络。WiFi Direct 建立专用链路。“搜索附近设备”为测试版。“手机热点”加入手机的热点。“车机热点”将本车机作为接入点。手机找不到本车机时再更改。</string>
@@ -1009,18 +1022,12 @@
     <string name="onb_automation_more_hint">您可以在“自动连接”和“自动启动”设置中找到更多选项。</string>
     <string name="onb_dpi_help">DPI 越高，Android Auto 的图标和文字越大，屏幕上能显示的内容越少；DPI 越低则越小，能显示更多内容。连接 Android Auto 时生效。</string>
     <string name="onb_change_later">您可以稍后在“设置”中更改。</string>
-    <string name="dpi_automatic">自动</string>
-    <string name="dpi_automatic_desc">使用设备密度。</string>
     <string name="onb_conn_usb_label">USB（或适配器）</string>
     <string name="onb_connection_self_detail">独立模式在本设备上运行 Android Auto，无需连接手机。</string>
-    <string name="dpi_widescreen_hint">%1$d DPI 及以下时，Android Auto 会在地图旁显示媒体卡片，文字也会变小。</string>
-    <string name="dpi_automatic_desc_canvas">为%2$s使用 %1$d DPI，画布为 %3$dx%4$d dp。</string>
     <string name="dpi_row_value_format">%1$d（%2$dx%3$d dp）</string>
     <string name="dpi_row_auto_format">自动：%1$d（%2$dx%3$d dp）</string>
     <string name="dpi_row_clamped_format">%1$d，作为 %2$d 发送（%3$dx%4$d dp）</string>
     <string name="dpi_clamped_note">Android Auto 需要至少 748x450 dp 的画布，因此 %1$d DPI 会作为 %2$d 发送。</string>
-    <string name="dpi_clamped_note_portrait">竖屏时，Android Auto 中的 Google Maps 会忽略宽度小于 730 dp 的画布上的触控，因此 %1$d DPI 会作为 %2$d 发送。</string>
-    <string name="dpi_portrait_override_note">%1$d DPI 会按所选值发送。竖屏时，超过 %2$d DPI 后，Android Auto 中的 Google Maps 可能会忽略触控。</string>
     <string name="dpi_floor_override_note">%1$d DPI 会按所选值发送。超过 %2$d DPI 后，画布会小于 Android Auto 所需的 748x450 dp，可能会显示精简布局。</string>
     <string name="connection_kind_all">全部</string>
     <string name="onb_connection_all_detail">同时显示 USB 和 WiFi 设置。</string>
@@ -1034,7 +1041,6 @@
     <string name="resolution_use_anyway">仍要使用</string>
     <string name="resolution_use_recommended">使用推荐值</string>
     <string name="dpi_input_hint">DPI</string>
-    <string name="onb_dpi_huge">特大</string>
     <string name="onb_vehicle_title">您的车辆</string>
     <string name="onb_vehicle_input_hint">品牌或名称</string>
     <string name="onb_vehicle_help_aa">此名称会发送到 Android Auto，并显示在手机的连接记录和 Android Auto 的欢迎界面中。</string>
@@ -1066,7 +1072,6 @@
     <string name="perm_write_settings_help">允许应用自动开启热点以进行无线连接。</string>
     <string name="perm_storage_title">存储空间</string>
     <string name="perm_storage_help">备份和恢复设置，以及选择自定义加载图片所需的权限。</string>
-    <string name="onb_dpi_recommended">适合您屏幕的推荐值：%1$d dpi</string>
     <string name="onb_ready_loading_intro">还有一件事：现在可以设置自定义加载画面，在车机连接时显示。</string>
     <string name="onb_ready_loading_button">设置加载画面</string>
 
@@ -1261,6 +1266,10 @@
     <string name="connection_issue_banner_bt_silent">您的手机已通过蓝牙连接，但本机的蓝牙未能向其发送任何数据。点按可选择无需蓝牙的模式，例如 Wireless Helper。</string>
     <string name="connection_issue_banner_bssid">本机不肯提供其 WLAN 地址，因此手机不知道该加入哪个网络。请开启位置信息，或点按手动输入地址。</string>
     <string name="connection_issue_banner_hotspot_off">本机的热点已关闭，手机没有可加入的网络。请开启热点，或点按让应用为您开启。</string>
+    <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
+    <string name="use_system_hotspot">使用系统热点</string>
+    <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
+    <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口、频段和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本机无法为手机创建 Wi-Fi Direct 网络。请尝试让本机断开其他 WLAN，或点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一个应用不断关闭 Wi-Fi Direct，通常是预装的投屏应用，如 ZLink 或 CarLife。请停用该应用，或点按改用热点。</string>
     <string name="connection_issue_banner_hotspot_config">本机不向应用提供其热点名称和密码。点按即可手动输入。</string>
@@ -1319,8 +1328,15 @@
     <string name="failed_aa_not_system">失败：Android Auto 未作为系统应用安装！</string>
     <string name="failed_aa_not_installed">失败：未安装 Android Auto！</string>
     <string name="raise_projection_during_call">通话期间停留在 Android Auto</string>
-    <string name="raise_projection_during_call_description">仅限本机模式。将投屏画面重新显示在手机的通话界面之上，这样就能在 Android Auto 界面中接听和结束通话。</string>
-    <string name="raise_projection_during_call_summary">仅限独立模式。在手机的通话界面上方显示投屏。</string>
+    <string name="raise_projection_during_call_description">在独立模式下，将投屏画面重新显示在手机的通话界面之上，这样就能在 Android Auto 界面中接听和结束通话。在 FYT 车机上，请求设备在 Android Auto 位于前台时不显示自带的通话栏和通话界面。部分设备或固件版本可能无效。</string>
+    <string name="raise_projection_during_call_summary">独立模式和 FYT 设备。隐藏通话界面。部分设备可能无效。</string>
+    <string name="show_over_lock_screen">在锁屏上显示</string>
+    <string name="show_over_lock_screen_summary">锁定时仍显示地图和路线指引。触摸和按键无效。</string>
+    <string name="show_over_lock_screen_help">在锁屏上方显示 Android Auto 画面，无需解锁即可查看地图和路线指引。此设备锁定期间，不会有任何操作传到手机：触摸、按键、旋钮控制器和语音键都会被拦下，并把地图切换到前台。按“返回”可用 PIN 码、图案或密码解锁；之后一切照常工作。手机本身的音乐、通话和语音助理不受影响。</string>
+    <string name="show_over_lock_screen_locked_toast">已锁定。按“返回”解锁。</string>
+    <string name="night_overlay_while_locked">锁定时的夜间叠加层</string>
+    <string name="night_overlay_while_locked_summary">以时钟、下一个转弯和曲目代替地图。</string>
+    <string name="night_overlay_while_locked_help">此设备锁定期间，会以夜间叠加层代替 Android Auto 画面：在深色背景上显示时钟、下一个转弯和正在播放的曲目。地图、已保存的地点以及 Android Auto 的弹出提示（例如来电者姓名）会被遮住。解锁后重新显示画面。这只改变此设备显示的内容，不会向手机发送任何信息。文字大小、背景和显示的行由“手势”中的夜间叠加层设置决定。</string>
     <string name="audio_stream_settings">音频流</string>
     <string name="audio_stream_settings_description">选择每个 Android Auto 通道使用哪个系统流播放。</string>
     <string name="audio_stream_settings_info">Android Auto 通过媒体、导航语音和系统提示音三个通道传送音频。每个通道都会以某个系统流交给车机，所选的流决定它跟随哪个音量键，在许多车机上还决定功放是否会为它取消静音。保存前，可点按喇叭按钮在该流上播放测试音。</string>
@@ -1374,11 +1390,9 @@
     <string name="native_driver_selection_mode_off">已停用</string>
     <string name="native_driver_selection_mode_auto">自动</string>
     <string name="native_driver_selection_mode_always">每次询问</string>
-    <string name="native_driver_selection_help">选择应用何时询问使用哪部手机，适用于多部已配对手机都可能成为主控手机的情况。已停用：应用启动时从不询问，WiFi 按钮会连接最可能的手机。自动：仅当应用无法判断主控手机时才询问。如果只有一部手机通过蓝牙连接，应用使用该手机。每次询问：有多部手机已配对时，应用每次启动都询问。最可能的手机依次为：已连接的手机、“首选手机”、上次使用的手机。</string>
+    <string name="native_driver_selection_help">选择应用何时询问使用哪部手机。已停用：从不询问，WiFi 按钮会连接最可能的手机。自动：仅当有多部手机已配对时才询问。如果只有一部手机通过蓝牙连接，或只知道一部手机，应用使用该手机。每次询问：有多部手机已配对时，应用每次启动都询问。列表打开期间，在你选择手机或倒计时结束前，没有手机会连接。如果有两部手机已连接，最可能的是手机列表中靠前的一部。</string>
     <string name="native_driver_selection_timeout">自动连接倒计时</string>
     <string name="native_driver_selection_timeout_help">主控手机列表打开后会倒计时，然后连接最可能的手机。此项设置倒计时，范围为 3 到 30 秒。在结束前点按某部手机即可自行选择。</string>
-    <string name="native_driver_preferred_device">首选手机</string>
-    <string name="native_driver_preferred_device_help">当有多部已配对手机都可能成为主控手机时，应用优先选择的手机。如果只有一部手机通过蓝牙连接，应用选择这部手机。选为“无”时，应用选择最近连接的手机。列表中只显示手机。</string>
     <string name="switch_driver">切换手机</string>
     <string name="driver_device_connected">车内 / 已连接</string>
     <string name="driver_device_paired">已配对</string>
@@ -1392,12 +1406,14 @@
     <string name="no_paired_bt_devices">未找到已配对的蓝牙设备</string>
     <string name="auto_disconnect_bt_label">蓝牙断开时自动结束</string>
     <string name="select_bt_disconnect_device">选择要监控的蓝牙设备</string>
-    <string name="native_poke_bt_label">用于唤醒无线 Android Auto 的设备</string>
-    <string name="native_poke_bt_help">在 Native Android Auto 模式下，本机会唤醒手机上的 Android Auto。它会短暂连接手机的蓝牙免提配置文件，随后手机开始无线设置。请在此选择您的手机。列表中只显示手机。如果什么都不选，由下方一行决定是否唤醒所有已配对设备。</string>
-    <string name="select_bt_poke_device">选择要唤醒的蓝牙设备</string>
-    <string name="native_poke_all_paired_label">唤醒所有已配对的设备</string>
-    <string name="native_poke_all_paired_description">未在上方选择设备时，短暂连接每个已配对的设备以启动 Android Auto。关闭此项后，在您选择设备之前不会唤醒任何设备。</string>
-    <string name="native_poke_all_paired_summary">未选择设备时，唤醒所有已配对的设备。</string>
+    <string name="native_phones_label">无线 Android Auto 手机</string>
+    <string name="native_phones_help">在 Native Android Auto 模式下，本设备通过手机的蓝牙免提配置文件唤醒手机上的 Android Auto。请按希望尝试的顺序排列手机。第一部手机是首选手机。接着尝试之前连接过的手机，然后是其他所有已配对的手机。该列表还决定哪部手机先连接。当列表中靠前的手机已通过蓝牙连接时，靠后或不在列表中的手机最多等待 20 秒。</string>
+    <string name="native_phones_all">唤醒所有已配对的手机，最近使用的优先</string>
+    <string name="native_phones_edit">编辑手机</string>
+    <string name="native_phones_empty_message">列表中没有手机。会唤醒所有已配对的手机，最近使用的优先。</string>
+    <string name="native_phones_only_label">仅限这些手机</string>
+    <string name="native_phones_only_summary">仅唤醒并选择上方列表中的手机。</string>
+    <string name="native_phones_only_help">开启后，设备只会自动唤醒上方列表中的手机。手动选择的手机仍会被唤醒。列表为空时，此开关无效。</string>
     <string name="auto_disconnect_bt_delay_label">断开前等待时间</string>
     <string name="auto_disconnect_bt_delay_help">设置受监视设备的蓝牙消失后，应用等待多久才结束会话。设备在此时间内回来，会话会继续。如果设备配置文件重新连接时连接会短暂中断，可设置几秒。0 表示立即结束会话。上限为 3600 秒。</string>
     <string name="auto_disconnect_bt_delay_value">%1$d 秒</string>
@@ -1470,16 +1486,16 @@
     <string name="pref_enable_floating_button_help">在原厂启动器及其他应用上方显示悬浮按钮，以便快速返回 Open Headunit。</string>
     <string name="pref_floating_button_connection_status_title">连接状态指示</string>
     <string name="pref_floating_button_connection_status_summary">手机连接期间让按钮变淡。</string>
-    <string name="pref_floating_button_connection_status_help">未连接手机时使用“未连接时不透明度”，手机连接后渐变为“悬浮按钮不透明度”。为0%时，按钮会隐藏并让触摸穿透。</string>
+    <string name="pref_floating_button_connection_status_help" formatted="false">未连接手机时使用“未连接时不透明度”，手机连接后渐变为“悬浮按钮不透明度”。为0%时，按钮会隐藏并让触摸穿透。</string>
     <string name="pref_floating_button_size_title">悬浮按钮大小</string>
     <string name="pref_floating_button_size_help">悬浮按钮的大小，范围为 32 到 120 dp。按钮越大，驾驶时越容易点按。</string>
     <string name="pref_floating_button_opacity_title">悬浮按钮不透明度</string>
     <string name="pref_floating_button_opacity_help">悬浮按钮的清晰程度，范围为 10% 到 100%。开启“连接状态指示”后，此值仅在手机已连接时生效。</string>
     <string name="pref_floating_button_disconnected_opacity_title">未连接时不透明度</string>
-    <string name="pref_floating_button_disconnected_opacity_help">未连接手机时悬浮按钮的清晰程度。设为 0% 时按钮隐藏，点按会穿过按钮作用于下方的屏幕。</string>
+    <string name="pref_floating_button_disconnected_opacity_help" formatted="false">未连接手机时悬浮按钮的清晰程度。设为 0% 时按钮隐藏，点按会穿过按钮作用于下方的屏幕。</string>
     <string name="pref_floating_button_x_title">水平位置 (X)</string>
     <string name="pref_floating_button_y_title">垂直位置 (Y)</string>
-    <string name="pref_floating_button_position_help">悬浮按钮在屏幕上的位置。对于 X，0% 为左边缘，100% 为右边缘。对于 Y，0% 为上边缘，100% 为下边缘。按钮始终完整显示在屏幕内。</string>
+    <string name="pref_floating_button_position_help" formatted="false">悬浮按钮在屏幕上的位置。对于 X，0% 为左边缘，100% 为右边缘。对于 Y，0% 为上边缘，100% 为下边缘。按钮始终完整显示在屏幕内。</string>
     <string name="pref_aa_exit_action_title">Android Auto 退出操作</string>
     <string name="pref_aa_exit_action_summary">在 Android Auto 应用抽屉中点按“退出”时执行的操作。</string>
     <string name="pref_aa_exit_action_help">选择在 Android Auto 中点按“退出”时的行为。“返回原厂主屏幕”显示本机自己的主屏幕。“返回应用主页”显示本应用的主屏幕。这两项都会保持手机连接。“断开连接”会结束会话。当本应用是车辆启动器时，“返回原厂主屏幕”的效果与“返回应用主页”相同。</string>
@@ -1702,6 +1718,15 @@
     <string name="onb_launcher_reopen_note">当 Open Headunit 是主画面应用时，“重新连接时重新开启”不起作用，因为车机本来就会回到它。关闭车载启动器后会重新生效。</string>
     <string name="onb_summary_launcher_home">启动器：Open Headunit 是主画面应用</string>
     <string name="onb_summary_launcher_registered">启动器：已注册为主画面应用</string>
+    <string name="dpi_pane_map_and_media">地图和媒体</string>
+    <string name="dpi_pane_one_app">单个应用</string>
+    <string name="dpi_pane_compact">紧凑</string>
+    <string name="dpi_pane_map_over_media">地图在媒体上方</string>
+    <string name="dpi_layout_step_title">1. 布局</string>
+    <string name="dpi_size_step_title">2. 文字和图标大小</string>
+    <string name="dpi_expected_format">预期：%1$s</string>
+    <string name="dpi_edge_note">“大”和“自动”位于布局的边界。如果手机在此显示其他布局，请选择“中”。</string>
+    <string name="dpi_row_named_format">%1$s，%2$s</string>
     <string name="home_pages_hint_title">长按空白处</string>
     <string name="home_pages_hint_body">这样就能为小部件添加页面，或移除页面。</string>
     <string name="home_pages_hint_got_it">知道了</string>
@@ -1872,4 +1897,17 @@
     <string name="usb_wireless_dongle_help">如果您通过 AAWireless 或 Carlinkit 等无线 USB 适配器连接，请开启此选项。Open Headunit 无法区分适配器与数据线，开启后会将主屏幕上的文字从有线更改为无线。</string>
     <string name="home_subtitle_usb_dongle">无线连接</string>
     <string name="home_action_connect_wireless_dongle">无线连接</string>
+    <string name="home_wifi_not_connected">WLAN 未连接</string>
+    <string name="home_wifi_off">WLAN 已关闭</string>
+    <string name="home_wifi_connected_unnamed">WLAN 已连接</string>
+    <string name="home_wifi_scanning">正在扫描…</string>
+    <string name="home_wifi_band_24">2.4 GHz</string>
+    <string name="home_wifi_band_5">5 GHz</string>
+    <string name="home_wifi_band_6">6 GHz</string>
+    <string name="home_wifi_signal">%1$d%%</string>
+    <string name="home_wifi_status_description">WLAN：%1$s</string>
+    <string name="home_hotspot_waiting">正在等待手机热点…</string>
+    <string name="home_hotspot_not_found">未连接 WLAN。手机热点已开启吗？</string>
+    <string name="home_wifi_hotspot_hint">手机热点已开启吗？</string>
+    <string name="home_wifi_off_hint">开启后即可连接</string>
 </resources>

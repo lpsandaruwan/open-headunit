@@ -89,6 +89,7 @@ object SettingsBackupManager {
         "hide-battery-level" to ValueType.BOOLEAN,
         "hide-phone-signal" to ValueType.BOOLEAN,
         "hide-clock" to ValueType.BOOLEAN,
+        "hide-exit-button" to ValueType.BOOLEAN,
         "narrow-band-profile-cap" to ValueType.BOOLEAN,
         "use-aaudio-output" to ValueType.BOOLEAN,
         "custom-self-mode-button-color" to ValueType.INT,
@@ -110,7 +111,6 @@ object SettingsBackupManager {
         "location-outside-night" to ValueType.BOOLEAN,
         "native-driver-selection-mode" to ValueType.INT,
         "native-driver-selection-timeout" to ValueType.INT,
-        "native-preferred-device-mac" to ValueType.STRING,
         "insecure-aa-rfcomm-listener" to ValueType.BOOLEAN,
         "auto-kill-oem-apps" to ValueType.BOOLEAN,
         "external-bt-zbt-transport" to ValueType.BOOLEAN,
@@ -172,6 +172,7 @@ object SettingsBackupManager {
         "view-mode" to ValueType.INT,
         Settings.KEY_SCREEN_ORIENTATION to ValueType.INT,
         "dpi-pixel-density" to ValueType.INT,
+        "dpi-auto-layout" to ValueType.STRING,
         "display-size-preset" to ValueType.STRING,
         "pixel-aspect-ratio-e4" to ValueType.INT,
         "inset-left" to ValueType.INT,
@@ -196,6 +197,7 @@ object SettingsBackupManager {
         "head-unit-model" to ValueType.STRING,
         "wifi-connection-mode" to ValueType.INT,
         "video-codec" to ValueType.STRING,
+        "gal-compatibility-mode" to ValueType.BOOLEAN,
         "fps-limit" to ValueType.INT,
         "render-scale-percent" to ValueType.INT,
         "auto-connect-last-session" to ValueType.BOOLEAN,
@@ -247,8 +249,8 @@ object SettingsBackupManager {
         "auto-start-bt-macs" to ValueType.STRING_SET,
         "auto-start-bt-name" to ValueType.STRING,
         "auto-disconnect-bt-macs" to ValueType.STRING_SET,
-        "native-poke-bt-macs" to ValueType.STRING_SET,
-        "native-poke-all-paired" to ValueType.BOOLEAN,
+        "native-phones" to ValueType.STRING,
+        "native-phones-only" to ValueType.BOOLEAN,
         "auto-disconnect-bt-delay-seconds" to ValueType.INT,
         "external-power-disconnect" to ValueType.BOOLEAN,
         "external-power-disconnect-delay-seconds" to ValueType.INT,
@@ -276,7 +278,12 @@ object SettingsBackupManager {
         "app-theme" to ValueType.INT,
         "enable-rotary" to ValueType.BOOLEAN,
         "kill-on-disconnect" to ValueType.BOOLEAN,
+        "show-over-lock-screen" to ValueType.BOOLEAN,
+        "night-overlay-while-locked" to ValueType.BOOLEAN,
         "auto-enable-hotspot" to ValueType.BOOLEAN,
+        "use-system-hotspot" to ValueType.BOOLEAN,
+        "headunit-server-network" to ValueType.INT,
+        "headunit-server-auto-wifi-scan" to ValueType.BOOLEAN,
         "wait-for-wifi-before-wifi-direct" to ValueType.BOOLEAN,
         "wait-for-wifi-timeout" to ValueType.INT,
         "helper-connection-strategy" to ValueType.INT,
@@ -287,6 +294,7 @@ object SettingsBackupManager {
         // flagged unit in the one state where it refuses to start, and the row that turns it back
         // on renders only on flagged units.
         "native-aa-ignore-external-bt" to ValueType.BOOLEAN,
+        "native-aa-enable-bluetooth" to ValueType.BOOLEAN,
         // Selectable from the Android Auto mode block now that the route is wired.
         "native-ap-transport" to ValueType.INT,
         "hotspot-interface" to ValueType.STRING,
@@ -322,6 +330,16 @@ object SettingsBackupManager {
         "usb-blacklist" to ValueType.STRING_SET
     )
 
+    /**
+     * Keys a reset clears but no backup carries and no import writes. Naming an app that gets the
+     * navigation updates is a data-sharing grant, so only the user makes it, on this unit: neither
+     * a backup file from elsewhere nor another app sending ACTION_SET_SETTINGS while external
+     * configuration is on may name an app, least of all itself.
+     */
+    internal val resetOnlyKeys = setOf(
+        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
+    )
+
     private val wifiScanBackupKeys = mapOf(
         "wifi-scan-enabled" to "enabled",
         "wifi-scan-fyt-auto-start" to "fyt-auto-start"
@@ -331,8 +349,10 @@ object SettingsBackupManager {
         "resolutionId",
         "video-fit-mode",
         "video-codec",
+        "gal-compatibility-mode",
         "fps-limit",
         "dpi-pixel-density",
+        "dpi-auto-layout",
         "pixel-aspect-ratio-e4",
         "force-software-decoding",
         "software-video-decoder",
@@ -360,6 +380,7 @@ object SettingsBackupManager {
         "hide-battery-level",
         "hide-phone-signal",
         "hide-clock",
+        "hide-exit-button",
         "narrow-band-profile-cap",
         "use-aaudio-output",
         "device-specific-head-unit-model",
@@ -460,11 +481,12 @@ object SettingsBackupManager {
         val prefs = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
         val importData = parseImportJson(json)
         val existing = backupPreferences(context)
-        val changedKeys = importData.values.filter { (key, value) -> existing[key] != value }.keys
+        val values = withLayoutCleared(importData.values, existing)
+        val changedKeys = values.filter { (key, value) -> existing[key] != value }.keys
 
-        removeSupersededKeys(prefs, importData.values.keys)
-        applyValues(prefs, importData.values.filterKeys { it !in wifiScanBackupKeys })
-        val scanValues = importData.values.filterKeys { it in wifiScanBackupKeys }
+        removeSupersededKeys(prefs, values.keys)
+        applyValues(prefs, values.filterKeys { it !in wifiScanBackupKeys })
+        val scanValues = values.filterKeys { it in wifiScanBackupKeys }
             .mapKeys { (key, _) -> wifiScanBackupKeys.getValue(key) }
         if (scanValues.isNotEmpty()) {
             applyValues(context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE), scanValues)
@@ -476,6 +498,13 @@ object SettingsBackupManager {
             skippedKeys = importData.skippedKeys,
             changedKeys = changedKeys
         )
+    }
+
+    /** A backup from before the layout key sends Automatic, so a stored layout must not outlive its density. */
+    private fun withLayoutCleared(values: Map<String, Any>, existing: Map<String, *>): Map<String, Any> {
+        val stale = "dpi-pixel-density" in values && "dpi-auto-layout" !in values &&
+            !(existing["dpi-auto-layout"] as? String).isNullOrEmpty()
+        return if (stale) values + ("dpi-auto-layout" to "") else values
     }
 
     fun resetFromContext(context: Context, applyTheme: Boolean = true): ResetResult {
@@ -494,7 +523,7 @@ object SettingsBackupManager {
 
     fun resetPreferencesToDefaults(prefs: SharedPreferences): ResetResult {
         val existingPreferences = prefs.all
-        val changedKeys = backupKeys.keys
+        val changedKeys = (backupKeys.keys + resetOnlyKeys)
             .filter { key -> existingPreferences.containsKey(key) }
             .toCollection(linkedSetOf())
 

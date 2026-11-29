@@ -45,7 +45,9 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSe
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAdvertisedEndpoint
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 
 class Settings(private val context: Context) {
 
@@ -264,6 +266,22 @@ class Settings(private val context: Context) {
             prefs.edit().putBoolean("show-navigation-notifications", value).apply()
         }
 
+    /**
+     * Apps the user named to get their own copy of the navigation update broadcast, addressed with
+     * `setPackage()`. Empty by default, which keeps the broadcast to the signature permission only.
+     * See [com.andrerinas.openheadunit.aap.NavigationUpdateSharePolicy] for who actually gets it.
+     *
+     * Inert on the Play Store flavor: [NavigationShareControl.isAvailable] is false there, so the
+     * row is never rendered and nothing is sent to these packages.
+     *
+     * Not in backups and not writable through external configuration (see
+     * [SettingsBackupManager]): naming an app is a data-sharing grant, so only the user makes it,
+     * on this unit. A settings reset still clears it.
+     */
+    var navigationUpdateSharePackages: Set<String>
+        get() = prefs.getStringSet(KEY_NAVIGATION_UPDATE_SHARE_PACKAGES, null)?.toSet() ?: emptySet()
+        set(value) { prefs.edit().putStringSet(KEY_NAVIGATION_UPDATE_SHARE_PACKAGES, value).apply() }
+
     /** Mirror phone now-playing (title, artist, duration, art) in the system media session. */
     var syncMediaSessionWithAaMetadata: Boolean
         get() = prefs.getBoolean(KEY_SYNC_MEDIA_SESSION_AA_METADATA, false)
@@ -279,16 +297,37 @@ class Settings(private val context: Context) {
         }
 
     /**
-     * In Self Mode, put the projection back on top when a call covers it.
+     * Keep a call screen off the projection: Android Auto's own call UI is already on it.
      *
-     * Android Auto's own call UI is already on the projected surface, so the phone's call screen
-     * only hides it. Self Mode only: anywhere else the call screen is on the phone, not on the
-     * head unit.
+     * In Self Mode the projection comes back over the phone's call screen. On an FYT unit, in
+     * every mode, the unit is asked not to draw its own call bar or page.
      */
     var raiseProjectionDuringCall: Boolean
         get() = prefs.getBoolean("raise-projection-during-call", true)
         set(value) {
             prefs.edit().putBoolean("raise-projection-during-call", value).apply()
+        }
+
+    /**
+     * Show the projection over the lock screen. While the unit is locked nothing reaches the phone:
+     * touches, keys and scroll are held back (see [com.andrerinas.openheadunit.input.LockedInputPolicy]),
+     * so the map and directions can be read but nothing can be opened. Off by default.
+     */
+    var showOverLockScreen: Boolean
+        get() = prefs.getBoolean("show-over-lock-screen", false)
+        set(value) {
+            prefs.edit().putBoolean("show-over-lock-screen", value).apply()
+        }
+
+    /**
+     * With [showOverLockScreen] on, a locked unit shows the night overlay (clock, next turn and
+     * playing track as text) in place of the projection; see
+     * [com.andrerinas.openheadunit.input.LockedViewPolicy]. Off by default.
+     */
+    var nightOverlayWhileLocked: Boolean
+        get() = prefs.getBoolean("night-overlay-while-locked", false)
+        set(value) {
+            prefs.edit().putBoolean("night-overlay-while-locked", value).apply()
         }
 
     var nightMode: NightMode
@@ -442,6 +481,13 @@ class Settings(private val context: Context) {
         set(value) {
             prefs.edit().putInt("dpi-pixel-density", value).apply()
         }
+
+    /** The layout Auto works inside, a [DisplayLayoutPolicy.Pane] name; empty is the plain Automatic. */
+    var dpiAutoLayout: String
+        get() = prefs.getString("dpi-auto-layout", "") ?: ""
+        set(value) { prefs.edit().putString("dpi-auto-layout", value).apply() }
+
+    val dpiAutoLayoutPane: DisplayLayoutPolicy.Pane? get() = DisplayLayoutPolicy.Pane.fromStored(dpiAutoLayout)
 
     /** The DPI screen's "Use anyway": send a stored DPI above the canvas floor (HUIG or portrait) as is. */
     var dpiFloorOverride: Boolean
@@ -1007,10 +1053,14 @@ class Settings(private val context: Context) {
             val ip = prefs.getString("soft-ap-last-ip", null) ?: return null
             val digest = prefs.getString("soft-ap-last-psk-digest", null) ?: return null
             val boot = prefs.getInt("soft-ap-ip-boot", -1).takeIf { it >= 0 }
-            return SoftApAddressRecord(ip, digest, boot, prefs.getBoolean("soft-ap-ip-spanned-boot", false))
+            return SoftApAddressRecord(
+                ip, digest, boot, prefs.getBoolean("soft-ap-ip-spanned-boot", false),
+                bssid = prefs.getString("soft-ap-ip-bssid", null),
+            )
         }
         set(value) {
             prefs.edit()
+                .putString("soft-ap-ip-bssid", value?.bssid)
                 .putString("soft-ap-last-ip", value?.ip)
                 .putString("soft-ap-last-psk-digest", value?.passphraseDigest)
                 .putInt("soft-ap-ip-boot", value?.bootCount ?: -1)
@@ -1234,6 +1284,10 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("hide-clock", false)
         set(value) { prefs.edit().putBoolean("hide-clock", value).apply() }
 
+    var hideExitButton: Boolean
+        get() = prefs.getBoolean("hide-exit-button", false)
+        set(value) { prefs.edit().putBoolean("hide-exit-button", value).apply() }
+
     // 0 = Manual, 1 = Auto (Headunit Server), 2 = Helper (Wifi Launcher), 3 = Native AA
     var wifiConnectionMode: WifiLauncherMode
         get() {
@@ -1256,6 +1310,11 @@ class Settings(private val context: Context) {
     var videoCodec: String
         get() = prefs.getString("video-codec", "Auto")!!
         set(value) { prefs.edit().putString("video-codec", value).apply() }
+
+    /** Requests only GAL 1.2, as releases before negotiation did. Applies at the next connection. */
+    var galCompatibilityMode: Boolean
+        get() = prefs.getBoolean("gal-compatibility-mode", false)
+        set(value) { prefs.edit().putBoolean("gal-compatibility-mode", value).apply() }
 
     var fpsLimit: Int
         get() = prefs.getInt("fps-limit", 60)
@@ -1695,38 +1754,6 @@ class Settings(private val context: Context) {
         }
 
     /**
-     * Devices the Native AA wake poke connects to, to make Android Auto start on the phone.
-     *
-     * Its own setting since the auto-start list was both this and the trigger for
-     * `AutoStartReceiver`, and the handshake wrote a completed peer back into it - so clearing
-     * auto-start undid itself on the next poke cycle. Seeded from the auto-start list once, so a
-     * unit that has been poking a phone keeps poking it. Read after unlock only, so no mirror.
-     */
-    var nativePokeBtMacs: Set<String>
-        get() {
-            var macs = prefs.getStringSet("native-poke-bt-macs", null)
-            if (macs == null) {
-                macs = autoStartBluetoothDeviceMacs
-                prefs.edit().putStringSet("native-poke-bt-macs", macs).apply()
-            }
-            return macs
-        }
-        set(value) {
-            prefs.edit().putStringSet("native-poke-bt-macs", value).apply()
-        }
-
-    /**
-     * Whether an empty [nativePokeBtMacs] pokes every paired device instead of nothing.
-     *
-     * What the empty list used to do implicitly, kept as the default because the poke is the only
-     * thing that starts Android Auto on some units and a unit with nothing chosen yet must still
-     * connect. Turning it off is how a user says "this phone only".
-     */
-    var nativePokeAllPairedDevices: Boolean
-        get() = prefs.getBoolean("native-poke-all-paired", true)
-        set(value) { prefs.edit().putBoolean("native-poke-all-paired", value).apply() }
-
-    /**
      * Devices whose Bluetooth link going away ends a session. Deliberately not the auto-start list,
      * which doubles as the wake-poke targets. Read after unlock only, so no device-protected mirror.
      */
@@ -2089,6 +2116,9 @@ class Settings(private val context: Context) {
 
         const val KEY_BINDINGS = "key-bindings"
 
+        /** Several instances share one prefs file, so the learned phones' seed locks here. */
+        private val LEARNED_SEED_LOCK = Any()
+
         private val GESTURE_KEYS = listOf(
             "left-two-finger-gesture", "right-two-finger-gesture", "long-press-two-finger-gesture",
             "left-tap-two-finger-gesture", "right-tap-two-finger-gesture", "down-two-finger-gesture",
@@ -2110,6 +2140,7 @@ class Settings(private val context: Context) {
         /** SharedPreferences key; also used by [com.andrerinas.openheadunit.aap.AapService] for change listener. */
         const val KEY_LOG_LEVEL = "log-level"
         const val KEY_ALLOW_EXTERNAL_CONFIGURATION = "allow-external-configuration"
+        const val KEY_NAVIGATION_UPDATE_SHARE_PACKAGES = "navigation-update-share-packages"
         const val KEY_LOG_SOURCE = "log-source"
         const val KEY_LOG_LOCATION = "log-location"
         /** Persist whether log capture should be active across restarts. */
@@ -2649,6 +2680,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("use-gradient-background", false)
         set(value) { prefs.edit().putBoolean("use-gradient-background", value).apply() }
 
+    /** Own solid color for the system bars (status and navigation), as opaque ARGB. 0 is not set. */
+    var systemBarColor: Int
+        get() = prefs.getInt("system-bar-color", 0)
+        set(value) { prefs.edit().putInt("system-bar-color", value).apply() }
+
     var aaMonochromeEnabled: Boolean
         get() = prefs.getBoolean("aa-monochrome-enabled", false)
         set(value) { prefs.edit().putBoolean("aa-monochrome-enabled", value).apply() }
@@ -2684,6 +2720,21 @@ class Settings(private val context: Context) {
     var autoEnableHotspot: Boolean
         get() = prefs.getBoolean("auto-enable-hotspot", false)
         set(value) { prefs.edit().putBoolean("auto-enable-hotspot", value).apply() }
+
+    /** Native Hotspot transport: true keeps the system hotspot where the local-only one would run. */
+    var useSystemHotspot: Boolean
+        get() = prefs.getBoolean("use-system-hotspot", false)
+        set(value) { prefs.edit().putBoolean("use-system-hotspot", value).apply() }
+
+    /** Headunit Server (Auto) only; see [HeadunitServerNetwork]. */
+    var headunitServerNetwork: HeadunitServerNetwork
+        get() = HeadunitServerNetwork.byIdOrDefault(prefs.getInt("headunit-server-network", -1), autoEnableHotspot)
+        set(value) { prefs.edit().putInt("headunit-server-network", value.id).apply() }
+
+    /** On the phone's hotspot: scan for it by itself while the home is on screen and no WiFi is joined. */
+    var headunitServerAutoWifiScan: Boolean
+        get() = prefs.getBoolean("headunit-server-auto-wifi-scan", false)
+        set(value) { prefs.edit().putBoolean("headunit-server-auto-wifi-scan", value).apply() }
 
     var waitForWifiBeforeWifiDirect: Boolean
         get() = prefs.getBoolean("wait-for-wifi-before-wifi-direct", false)
@@ -2725,13 +2776,44 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("native-driver-selection-timeout", NativeDriverSelectionPolicy.DEFAULT_TIMEOUT_SEC)
         set(value) = prefs.edit().putInt("native-driver-selection-timeout", NativeDriverSelectionPolicy.sanitizeTimeout(value)).apply()
 
-    var nativePreferredDeviceMac: String
-        get() = prefs.getString("native-preferred-device-mac", "") ?: ""
-        set(value) = prefs.edit().putString("native-preferred-device-mac", value).apply()
-
     var lastConnectedNativeMac: String
         get() = prefs.getString("last-connected-native-mac", "") ?: ""
-        set(value) = prefs.edit().putString("last-connected-native-mac", value).apply()
+        set(value) = synchronized(LEARNED_SEED_LOCK) {
+            // Fix the learned phones' seed from the old value first: this write comes at type 3, before SSL.
+            learnedPhonesSeeded()
+            prefs.edit().putString("last-connected-native-mac", value).apply()
+        }
+
+    /** Phones that formed a wireless session, most recent first. Widens the wake list, never narrows it. */
+    var nativeLearnedPhones: List<String>
+        get() = learnedPhonesSeeded()
+        set(value) = synchronized(LEARNED_SEED_LOCK) {
+            prefs.edit().putString("native-learned-phones", WakePlanPolicy.formatMacs(value)).apply()
+        }
+
+    /** Stores the seed at the first read, also when it is empty, so a later type-3 write cannot become it. */
+    private fun learnedPhonesSeeded(): List<String> = synchronized(LEARNED_SEED_LOCK) {
+        val stored = prefs.getString("native-learned-phones", null)
+        val phones = WakePlanPolicy.seedLearned(stored, prefs.getString("last-connected-native-mac", "") ?: "")
+        if (stored == null) {
+            prefs.edit().putString("native-learned-phones", WakePlanPolicy.formatMacs(phones)).apply()
+        }
+        phones
+    }
+
+    /** The user's ordered list of phones to wake and pick first. Empty means every paired phone. */
+    var nativePhonesList: List<String>
+        get() = WakePlanPolicy.parseMacs(prefs.getString("native-phones", null))
+        set(value) = prefs.edit().putString("native-phones", WakePlanPolicy.formatMacs(value)).apply()
+
+    /** Whether the wake plan holds only the listed phones; no effect while the list is empty. */
+    var nativeOnlyListedPhones: Boolean
+        get() = prefs.getBoolean("native-phones-only", false)
+        set(value) { prefs.edit().putBoolean("native-phones-only", value).apply() }
+
+    /** Phones known to have worked: the learned ones, and the last connected one. */
+    val nativeProvenPhones: List<String>
+        get() = nativeLearnedPhones + WakePlanPolicy.parseMacs(lastConnectedNativeMac)
 
     /**
      * The last phone that finished a handshake through an external Bluetooth module. Kept apart
@@ -2820,6 +2902,11 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-hands-free-record-refused", 0L)
         set(value) = prefs.edit().putLong("connection-issue-hands-free-record-refused", value).apply()
 
+    /** The phone took this unit's hands-free connection and dropped it: no audio-device place left. */
+    var connectionIssuePhoneRefusedHandsFreeAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-phone-refused-hands-free", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-phone-refused-hands-free", value).apply()
+
     /** The phone kept dialling a TCP endpoint this unit no longer honours. */
     var connectionIssueStaleEndpointAtEpochMs: Long
         get() = prefs.getLong("connection-issue-stale-endpoint", 0L)
@@ -2829,6 +2916,10 @@ class Settings(private val context: Context) {
     var connectionIssueHomeWifiRejoinedAtEpochMs: Long
         get() = prefs.getLong("connection-issue-home-wifi-rejoined", 0L)
         set(value) = prefs.edit().putLong("connection-issue-home-wifi-rejoined", value).apply()
+
+    var connectionIssueLocalHotspotAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-local-hotspot-at", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-local-hotspot-at", value).apply()
 
     var connectionIssueStaleUsbAccessoryAtEpochMs: Long
         get() = prefs.getLong("connection-issue-stale-usb-accessory", 0L)
@@ -2893,6 +2984,12 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("hotspot-teardown-proven-unsafe", false)
         set(value) = prefs.edit().putBoolean("hotspot-teardown-proven-unsafe", value).apply()
 
+    // Set once the radio ran above 4 GHz on any network. Some units deny a 5 GHz band they have, and
+    // the hotspot's own band cannot be read. A property of the hardware, so it is never exported.
+    var radioSeenAbove24Ghz: Boolean
+        get() = prefs.getBoolean("radio-seen-above-24ghz", false)
+        set(value) = prefs.edit().putBoolean("radio-seen-above-24ghz", value).apply()
+
     var useLibusb: Boolean
         get() = prefs.getBoolean("use-libusb", false)
         set(value) = prefs.edit().putBoolean("use-libusb", value).apply()
@@ -2947,6 +3044,12 @@ class Settings(private val context: Context) {
     var nativeAaIgnoreExternalBt: Boolean
         get() = prefs.getBoolean("native-aa-ignore-external-bt", false)
         set(value) = prefs.edit().putBoolean("native-aa-ignore-external-bt", value).apply()
+
+    // Opt-in for dual-radio units whose Android data-service radio starts disabled. This only
+    // enables the selected Android adapter; it does not select an external-module transport.
+    var nativeAaEnableBluetooth: Boolean
+        get() = prefs.getBoolean("native-aa-enable-bluetooth", false)
+        set(value) = prefs.edit().putBoolean("native-aa-enable-bluetooth", value).apply()
 
     var autoKillOemApps: Boolean
         get() = prefs.getBoolean("auto-kill-oem-apps", false)

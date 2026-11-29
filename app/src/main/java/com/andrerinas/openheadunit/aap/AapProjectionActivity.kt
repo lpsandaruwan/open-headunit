@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
 import android.content.BroadcastReceiver
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -42,6 +43,7 @@ import com.andrerinas.openheadunit.input.InputAction
 import com.andrerinas.openheadunit.input.InputActionCodec
 import com.andrerinas.openheadunit.input.LocalAction
 import com.andrerinas.openheadunit.input.TwoFingerGestureTracker
+import com.andrerinas.openheadunit.input.KeyBindingSnapshot
 import com.andrerinas.openheadunit.main.AppLauncher
 import com.andrerinas.openheadunit.utils.ActivityState
 import kotlinx.coroutines.launch
@@ -49,11 +51,17 @@ import com.andrerinas.openheadunit.decoder.audio.MicRecorder
 import com.andrerinas.openheadunit.decoder.video.DecoderStopPolicy
 import com.andrerinas.openheadunit.decoder.video.SoftwareYuvFrameSink
 import com.andrerinas.openheadunit.decoder.video.VideoDecoder
+import com.andrerinas.openheadunit.decoder.video.VideoDimensions
 import com.andrerinas.openheadunit.decoder.video.VideoDimensionsListener
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
+import com.andrerinas.openheadunit.input.KeyLearnPolicy
+import com.andrerinas.openheadunit.input.LockedInputPolicy
+import com.andrerinas.openheadunit.input.LockedViewPolicy
 import com.andrerinas.openheadunit.utils.BluetoothHelper
 import com.andrerinas.openheadunit.utils.CarLauncherManager
+import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
+import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
 import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
@@ -61,16 +69,19 @@ import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
 import com.andrerinas.openheadunit.decoder.audio.CallState
 import com.andrerinas.openheadunit.utils.IntentFilters
 import com.andrerinas.openheadunit.view.IProjectionView
+import com.andrerinas.openheadunit.decoder.video.VideoSurfaceKind
 import com.andrerinas.openheadunit.view.GlProjectionView
 import com.andrerinas.openheadunit.view.ProjectionView
 import com.andrerinas.openheadunit.view.TextureProjectionView
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.ToastUtils
+import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 import com.andrerinas.openheadunit.view.OverlayTouchView
 import com.andrerinas.openheadunit.view.PerformanceOverlay
 import com.andrerinas.openheadunit.view.NightProjectionOverlay
 import com.andrerinas.openheadunit.utils.HeadUnitScreenConfig
 import com.andrerinas.openheadunit.utils.ProjectionHealthRecorder
+import com.andrerinas.openheadunit.utils.ScreenOrientationPolicy
 import com.andrerinas.openheadunit.utils.SystemUI
 import com.andrerinas.openheadunit.aap.AapService
 import android.content.IntentFilter
@@ -100,7 +111,23 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private lateinit var projectionView: IProjectionView
     private val videoDecoder: VideoDecoder by lazy { App.provide(this).videoDecoder }
     private val settings: Settings by lazy { Settings(this) }
-    private val cachedKeyBindings: Map<Int, InputAction> by lazy { settings.keyBindings }
+    private val keyBindingSnapshot = KeyBindingSnapshot { settings.keyBindings }
+    private val cachedKeyBindings: Map<Int, InputAction> get() = keyBindingSnapshot.current
+
+    // "Show over lock screen": the open exit dialog (closed when the unit locks), the last
+    // "Locked" hint, and the receiver that follows screen-off and unlock.
+    private var exitDialog: androidx.appcompat.app.AlertDialog? = null
+    private var lastLockedHintMs = 0L
+    private var isLockStateReceiverRegistered = false
+    private val lockStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> refreshLockedInput("screen off", screenOff = true)
+                Intent.ACTION_SCREEN_ON -> refreshLockedInput("screen on")
+                Intent.ACTION_USER_PRESENT -> refreshLockedInput("unlocked")
+            }
+        }
+    }
     private var isSurfaceSet = false
     private var ownedSurface: android.view.Surface? = null
     private var overlayState = OverlayState.STARTING
@@ -168,6 +195,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var activityFullscreenOverride: Settings.FullscreenMode? = null
     private var touchOverlayView: OverlayTouchView? = null
     private var nightOverlay: NightProjectionOverlay? = null
+    /** True while the night overlay is up because "Night overlay while locked" put it up. */
+    private var lockedUnitOwnsOverlay = false
     private var dimmerView: ProjectionDimmerView? = null
     private val performanceOverlay by lazy {
         PerformanceOverlay(settings) { videoDecoder.lastFrameRenderedMs }
@@ -241,9 +270,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             maybeRecoverWarmRelaunch()
             val lastFrame = videoDecoder.lastFrameRenderedMs
             if (lastFrame == 0L) {
-                // First frame hasn't arrived yet — handled by the starting overlay. If the phone is
-                // streaming video but nothing draws, offer to switch renderer (issue #767).
-                maybeOfferRendererConfirm()
+                // First frame hasn't arrived yet — handled by the starting overlay.
                 watchdogHandler.postDelayed(this, ProjectionWatchdogPolicy.WATCHDOG_TICK_MS)
                 return
             }
@@ -376,6 +403,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      */
     private val warmRelaunchCheckRunnable = Runnable { maybeRecoverWarmRelaunch() }
 
+    /** The window shape the session was last redrawn for while this stayed in front, or null. */
+    private var shapeRedrawnFor: ScreenOrientationPolicy.Normalisation? = null
+    private val shapeCheckRunnable = Runnable { redrawIfTurned() }
+
     /** Starts the no-picture window afresh, for a new surface or a return to a kept one. */
     private fun armWarmRelaunch() {
         lastSurfaceSetMs = SystemClock.elapsedRealtime()
@@ -387,6 +418,14 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     private var resumedAtMs = 0L
+    // The unit forgets the ask at every call end, so it repeats while the projection is in front.
+    private val fytCallScreenRunnable = object : Runnable {
+        override fun run() {
+            if (!FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, isForeground)) return
+            watchdogHandler.postDelayed(this, FytCallScreenPolicy.REPEAT_MS)
+        }
+    }
+
     private val returnRearmRunnable = Runnable {
         // A kept TextureView can return without a surface callback. Consume the same stop
         // generation here so a later callback cannot grant another recovery cycle.
@@ -595,7 +634,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val tv = projectionView as TextureView
             if (tv.isAvailable) {
                 AppLog.w("Watchdog: TextureView IS available. Forcing onSurfaceChanged.")
-                onSurfaceChanged(android.view.Surface(tv.surfaceTexture), tv.width, tv.height)
+                onSurfaceChanged(android.view.Surface(tv.surfaceTexture), tv.width, tv.height, VideoSurfaceKind.TEXTURE_CONSUMER)
             } else {
                 AppLog.e("Watchdog: TextureView NOT available. Vis=${tv.visibility}, W=${tv.width}, H=${tv.height}")
             }
@@ -603,7 +642,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
              val gles = projectionView as GlProjectionView
              if (gles.isSurfaceValid()) {
                  AppLog.w("Watchdog: GlProjectionView IS valid. Forcing onSurfaceChanged.")
-                 onSurfaceChanged(gles.getSurface()!!, gles.width, gles.height)
+                 onSurfaceChanged(gles.getSurface()!!, gles.width, gles.height, gles.videoSurfaceKind)
              } else {
                  AppLog.e("Watchdog: GlProjectionView NOT valid.")
              }
@@ -611,7 +650,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
              val sv = projectionView as ProjectionView
              if (sv.holder.surface.isValid) {
                  AppLog.w("Watchdog: SurfaceView IS valid. Forcing onSurfaceChanged.")
-                 onSurfaceChanged(sv.holder.surface, sv.reportedSurfaceWidth, sv.reportedSurfaceHeight)
+                 onSurfaceChanged(sv.holder.surface, sv.reportedSurfaceWidth, sv.reportedSurfaceHeight, sv.videoSurfaceKind)
              } else {
                  AppLog.e("Watchdog: SurfaceView NOT valid.")
              }
@@ -731,12 +770,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var autoStartOfferResolved = false
     private var autoStartOfferTimer: CountDownTimer? = null
     private var rendererConfirmResolved = false
-    private var projectionStartMs = 0L
-    private val rendererConfirmNoFrameMs = 6000L
-    // "Phone still streaming" window for the offer. Kept comfortably above the 2s watchdog interval
-    // so a burst of keyframes (~every 2s on the AA logo) doesn't fall outside the window and hide
-    // the offer for a genuinely connected phone.
-    private val rendererConfirmPhoneAliveMs = 4000L
+    private val rendererBannerAutoDismissMs = 10_000L
+    private val rendererBannerDismissRunnable = Runnable {
+        rendererConfirmResolved = true
+        dismissRendererConfirmBanner()
+    }
 
     private fun maybeRecoverFromDisplayStall() {
         if (!::projectionView.isInitialized) return
@@ -825,27 +863,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         recreateProjectionView()
     }
 
-    /** Offer the renderer confirmation when the phone is actively streaming video but nothing has
-     * been drawn for a while (the broken-renderer case that cannot be detected automatically). */
-    private fun maybeOfferRendererConfirm() {
-        if (rendererConfirmResolved || rendererBanner != null) return
-        if (videoDecoder.lastFrameRenderedMs > 0L) return
-        val input = videoDecoder.lastInputBytesReceivedMs
-        if (input <= 0L) return
-        val now = SystemClock.elapsedRealtime()
-        if (now - input > rendererConfirmPhoneAliveMs) return
-        if (projectionStartMs == 0L || now - projectionStartMs < rendererConfirmNoFrameMs) return
-        showRendererConfirmBanner("the phone is streaming and nothing has drawn")
-    }
-
     /**
      * A dismissible bottom bar: "Do you see the screen?" with Yes / Switch renderer.
+     * Shown only after an explicit renderer change or fallback, and auto-dismissed after
+     * [rendererBannerAutoDismissMs] so it never stays stuck on screen (#1324).
      *
-     * @param reason which of the four situations armed it, for the log. They are four different
-     *   things - a terminal fallback that is also black, a phone streaming into a blank screen, a
-     *   renderer just switched, and the setup wizard asking for confirmation - and they used to
-     *   produce one indistinguishable line. A round saw the banner with `pendingRendererConfirm`
-     *   persisted false and had to reason out which path had armed it.
+     * @param reason which situation armed it, for the log.
      */
     private fun showRendererConfirmBanner(reason: String) {
         runOnUiThread {
@@ -898,14 +921,18 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             nightOverlay?.takeIf { it.visibility == View.VISIBLE }?.bringToFront()
             // One-shot: offering the escape once is enough. Clearing the flag here (not only on
             // "Yes") stops the banner from re-appearing on every future session if the user drives
-            // off without tapping. A genuinely broken renderer still re-offers via the no-frame path.
+            // off without tapping. Auto-dismiss after 10 s so it never blocks the bottom bar (#1324).
             settings.pendingRendererConfirm = false
+            bar.postDelayed(rendererBannerDismissRunnable, rendererBannerAutoDismissMs)
         }
     }
 
     private fun dismissRendererConfirmBanner() {
         runOnUiThread {
-            rendererBanner?.let { (it.parent as? FrameLayout)?.removeView(it) }
+            rendererBanner?.let {
+                it.removeCallbacks(rendererBannerDismissRunnable)
+                (it.parent as? FrameLayout)?.removeView(it)
+            }
             rendererBanner = null
         }
     }
@@ -929,7 +956,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         val connectedMac = settings.lastConnectedNativeMac
         val cands = BluetoothHelper.driverCandidates(
-            this, settings.nativePreferredDeviceMac, connectedMac
+            this, settings.nativePhonesList, settings.nativeProvenPhones
         )
         // The connected phone is pinned PROVEN here, so the offered tier really is the phones.
         val offers = AutoStartOfferPolicy.offers(
@@ -1089,7 +1116,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun onReceive(context: Context, intent: Intent) {
             val event: KeyEvent? = IntentCompat.getParcelableExtra(intent, KeyIntent.extraEvent, KeyEvent::class.java)
             event?.let {
-                onKeyEvent(it.keyCode, it.action == KeyEvent.ACTION_DOWN)
+                onKeyEvent(it.keyCode, it.action == KeyEvent.ACTION_DOWN, intent.getStringExtra(KeyLearnPolicy.EXTRA_ROUTE))
             }
         }
     }
@@ -1105,6 +1132,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyShowOverLockScreen()
         applyTurnScreenOn(intent)
         // [FIX] applyOrientationSettings() must be called AFTER super.onCreate() so that the
         // Activity window is fully initialized before we lock the orientation. Calling it before
@@ -1136,7 +1164,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showExitDialog()
+                // While locked, Back is the way to unlock: the system shows its PIN screen.
+                if (LockedInputPolicy.engaged) requestUnlock() else showExitDialog()
             }
         })
 
@@ -1258,6 +1287,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         ContextCompat.registerReceiver(this, finishReceiver, android.content.IntentFilter("com.andrerinas.openheadunit.ACTION_FINISH_ACTIVITIES"), ContextCompat.RECEIVER_NOT_EXPORTED)
         isFinishReceiverRegistered = true
 
+        // Registered for the activity's whole life, not onResume/onPause: screen-off pauses it,
+        // and screen-off is exactly the moment the input hold has to engage.
+        ContextCompat.registerReceiver(this, lockStateReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        isLockStateReceiverRegistered = true
+        refreshLockedInput("create")
+
         AppLog.i("HeadUnit for Android Auto (tm) - Copyright 2011-2015 Michael A. Reid., since 2025 André Rinas All Rights Reserved...")
 
         val container = findViewById<FrameLayout>(R.id.container)
@@ -1307,6 +1346,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         placeDimmer()
         // The overlay is built hidden, so one lost to a recreation counts as closed.
         commManager.dimState.resumeAfterOverlay()
+        // A screen rebuilt on a locked unit goes back to the locked unit's view.
+        syncLockedView()
         overlayView.requestFocus()
         setFullscreen() // Call setFullscreen here as well
 
@@ -1374,10 +1415,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         settleFocusCycle()
         watchdogHandler.removeCallbacks(warmRelaunchCheckRunnable)
         watchdogHandler.removeCallbacks(returnRearmRunnable)
+        watchdogHandler.removeCallbacks(shapeCheckRunnable)
         watchdogHandler.removeCallbacks(watchdogRunnable)
         watchdogHandler.removeCallbacks(videoWatchdogRunnable)
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
+        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        FytCallScreen.restore(this)
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
             isOrientationReceiverRegistered = false
@@ -1432,12 +1476,23 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         super.onResume()
         isForeground = true
         userLeftDeliberately = false
+        // Again here: the setting may have changed in the settings screen.
+        applyShowOverLockScreen()
+        refreshLockedInput("resume")
+        keyBindingSnapshot.reload()
         closeCallRaiseEpisode("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
+        // Coming back from the stock car screen on a Topway unit leaves the speakers on the car.
+        TsMainUiAudioChannel.restore(this, "projection resumed")
         // Show the one-time rename notice even here, on top of an active projection.
         RenameNotice.maybeShow(this, App.provide(this).settings)
         Aa174Notice.maybeShow(this, App.provide(this).settings)
-        applyStickyOrientation()
+        // The whole rule, not only the session hold: an orientation changed in Settings while this
+        // was paused arrived while its receiver was unregistered.
+        applyOrientationSettings()
+        // Back in front, a window turned while it was away (behind the keyguard, say) is a new turn.
+        shapeRedrawnFor = null
+        scheduleShapeCheck()
         if (!isProjectionPausedByDevice && isSurfaceSet && commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) {
             commManager.retakeVideoFocusForKeyframe()
         }
@@ -1447,6 +1502,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.postDelayed(watchdogRunnable, 2000)
         watchdogHandler.postDelayed(videoWatchdogRunnable, 3000)
         watchdogHandler.postDelayed(reconnectingWatchdog, 5000)
+        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        watchdogHandler.post(fytCallScreenRunnable)
 
 
         if (!isKeyEventReceiverRegistered) {
@@ -1487,13 +1544,101 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 &&
             launchIntent?.getBooleanExtra(EXTRA_TURN_SCREEN_ON, false) == true) {
             setTurnScreenOn(true)
-            ScreenPower.requestDismissKeyguard(this, "AapProjectionActivity")
+            // Shown over the lock screen, the map needs no unlock; Back asks for it when wanted.
+            if (!settings.showOverLockScreen) {
+                ScreenPower.requestDismissKeyguard(this, "AapProjectionActivity")
+            }
         }
+    }
+
+    /** Lets the window cover the keyguard when "Show over lock screen" is on. */
+    private fun applyShowOverLockScreen() {
+        val on = settings.showOverLockScreen
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(on)
+        } else {
+            @Suppress("DEPRECATION")
+            val flag = android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+            if (on) window.addFlags(flag) else window.clearFlags(flag)
+        }
+    }
+
+    /** True when the unit needs its PIN, pattern or password; null when the system would not say. */
+    private fun isDeviceLockedNow(): Boolean? = try {
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) km.isDeviceLocked
+        else km.isKeyguardLocked && km.isKeyguardSecure
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Turns the input hold on or off from the current lock state. Turning it on closes this
+     * screen's dialogs and brings Android Auto's map to the front.
+     */
+    private fun refreshLockedInput(reason: String, screenOff: Boolean = false) {
+        val enabled = settings.showOverLockScreen
+        val deviceLocked = if (LockedInputPolicy.needsLockState(enabled, screenOff)) isDeviceLockedNow() else null
+        val engage = LockedInputPolicy.shouldEngage(enabled, deviceLocked, screenOff)
+        if (engage == LockedInputPolicy.engaged) return
+        LockedInputPolicy.engaged = engage
+        AppLog.i("AapProjectionActivity: locked-unit input hold ${if (engage) "on" else "off"} ($reason)")
+        if (!engage) {
+            syncLockedView()
+            return
+        }
+        exitDialog?.dismiss()
+        exitDialog = null
+        (supportFragmentManager.findFragmentByTag("quick_settings") as? androidx.fragment.app.DialogFragment)
+            ?.dismissAllowingStateLoss()
+        clearTwoFingerTracking()
+        // Straight to the transport, past the keymap: this is Android Auto's own map key.
+        commManager.send(LockedInputPolicy.KEYCODE_AA_NAVIGATION, true)
+        commManager.send(LockedInputPolicy.KEYCODE_AA_NAVIGATION, false)
+        syncLockedView()
+    }
+
+    /**
+     * Puts the night overlay up or takes it away so a locked unit shows what "Night overlay while
+     * locked" asks for. Safe to call at any time; it does nothing before the overlay exists.
+     */
+    private fun syncLockedView() {
+        val overlay = nightOverlay ?: return
+        val visible = overlay.visibility == View.VISIBLE
+        if (!visible) lockedUnitOwnsOverlay = false
+        when (LockedViewPolicy.decide(LockedInputPolicy.engaged, settings.nightOverlayWhileLocked,
+            visible, lockedUnitOwnsOverlay)) {
+            LockedViewPolicy.Step.SHOW -> {
+                showNightOverlay()
+                lockedUnitOwnsOverlay = true
+                AppLog.i("AapProjectionActivity: locked unit shows the night overlay")
+            }
+            LockedViewPolicy.Step.HIDE -> {
+                overlay.hide()
+                lockedUnitOwnsOverlay = false
+                AppLog.i("AapProjectionActivity: locked unit shows the picture again")
+            }
+            LockedViewPolicy.Step.KEEP -> Unit
+        }
+    }
+
+    /** Asks the system to lift the keyguard; a secure one shows its PIN, pattern or password screen. */
+    private fun requestUnlock() {
+        ScreenPower.requestDismissKeyguard(this, "AapProjectionActivity (Back on a locked unit)")
+    }
+
+    /** A short "Locked" note on a touch, at most once every few seconds (rain on the panel). */
+    private fun showLockedHint() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastLockedHintMs < LOCKED_HINT_INTERVAL_MS) return
+        lastLockedHintMs = now
+        ToastUtils.showToast(this, getString(R.string.show_over_lock_screen_locked_toast), Toast.LENGTH_SHORT)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
+            refreshLockedInput("focus")
             setFullscreen() // Reapply fullscreen mode if window gains focus
             touchOverlayView?.requestFocus()
         }
@@ -1809,7 +1954,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         SystemUI.apply(window, container, mode) {
             if (::projectionView.isInitialized) {
-                ProjectionViewScaler.updateScale(projectionView as View, videoDecoder.videoWidth, videoDecoder.videoHeight)
+                val dimensions = videoDecoder.videoSize
+                ProjectionViewScaler.updateScale(projectionView as View, dimensions.width, dimensions.height)
             }
         }
 
@@ -1823,7 +1969,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                         val effectiveMode = activityFullscreenOverride ?: settings.fullscreenMode
                         SystemUI.apply(window, container, effectiveMode) {
                             if (::projectionView.isInitialized) {
-                                ProjectionViewScaler.updateScale(projectionView as View, videoDecoder.videoWidth, videoDecoder.videoHeight)
+                                val dimensions = videoDecoder.videoSize
+                                ProjectionViewScaler.updateScale(projectionView as View, dimensions.width, dimensions.height)
                             }
                         }
                     }, 2000)
@@ -1846,6 +1993,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
     private fun showExitDialog() {
+        // Its entries (stop, settings, background) are not for a locked unit.
+        if (LockedInputPolicy.engaged) return
         // Copy the live configuration: a blank one resets the font scale on API 17-23.
         val exitScale = settings.uiScaleExitDialogPercent / 100f
         val dialogContext = if (exitScale != 1f && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
@@ -1926,6 +2075,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         dialogWindow?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         dialogWindow?.let { SystemUI.applySystemBars(it, mode) }
         dialog.show()
+        exitDialog = dialog
         dialogWindow?.let {
             SystemUI.applySystemBars(it, mode)
             it.clearFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
@@ -1973,8 +2123,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             try {
-                var width = videoDecoder.videoWidth.coerceAtLeast(1).toFloat()
-                var height = videoDecoder.videoHeight.coerceAtLeast(1).toFloat()
+                val dimensions = videoDecoder.videoSize
+                var width = dimensions.width.coerceAtLeast(1).toFloat()
+                var height = dimensions.height.coerceAtLeast(1).toFloat()
                 val ratio = width / height
 
                 // Android supports PiP aspect ratios between 1/2.39 (0.418) and 2.39.
@@ -2189,6 +2340,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private val commManager get() = App.provide(this).commManager
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // A locked unit takes no touch at all: not Android Auto's, not this screen's buttons or
+        // gestures. Re-read the lock state on each new touch in case a broadcast was missed.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) refreshLockedInput("touch")
+        if (LockedInputPolicy.engaged) {
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) showLockedHint()
+            return true
+        }
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             consumeGestureUntilUp = false
             clearTwoFingerTracking()
@@ -2377,7 +2535,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     /** What a gesture does: the same choices a key binding has. */
     private fun performTouchGesture(action: InputAction): Boolean = when (action) {
-        InputAction.None -> false
+        InputAction.None, InputAction.Ignore -> false
         is InputAction.Local -> performLocalAction(action.kind)
         is InputAction.AaKey -> {
             commManager.sendLogicalKey(action.keyCode, true, source = "gesture")
@@ -2407,20 +2565,25 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             true
         }
         GestureOutcomePolicy.Outcome.ShowOverlay -> {
-            commManager.dimState.suspendForOverlay()
-            nightOverlay?.apply {
-                applyOptions(NightOverlayOptions(
-                    textSize = settings.nightOverlayTextSize,
-                    background = settings.nightOverlayBackground,
-                    showClock = settings.nightOverlayShowClock,
-                    showNavigation = settings.nightOverlayShowNavigation,
-                    showTrack = settings.nightOverlayShowTrack
-                ))
-                render(App.provide(this@AapProjectionActivity).nightOverlayState.content.value)
-                scaleX = if (settings.hudMirroring) -1f else 1f
-                show()
-            }
+            showNightOverlay()
             true
+        }
+    }
+
+    /** Puts the night overlay up with the current settings; the gesture action and the locked unit share it. */
+    private fun showNightOverlay() {
+        commManager.dimState.suspendForOverlay()
+        nightOverlay?.apply {
+            applyOptions(NightOverlayOptions(
+                textSize = settings.nightOverlayTextSize,
+                background = settings.nightOverlayBackground,
+                showClock = settings.nightOverlayShowClock,
+                showNavigation = settings.nightOverlayShowNavigation,
+                showTrack = settings.nightOverlayShowTrack
+            ))
+            render(App.provide(this@AapProjectionActivity).nightOverlayState.content.value)
+            scaleX = if (settings.hudMirroring) -1f else 1f
+            show()
         }
     }
 
@@ -2429,7 +2592,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // Decoder configuration is now in onSurfaceChanged
     }
 
-    override fun onSurfaceChanged(surface: android.view.Surface, width: Int, height: Int) {
+    override fun onSurfaceChanged(surface: android.view.Surface, width: Int, height: Int, kind: VideoSurfaceKind) {
         AppLog.i("[UI_DEBUG] [AapProjectionActivity] onSurfaceChanged. Actual surface dimensions: width=$width, height=$height")
         val surfaceChanged = relaunchRecovery.onSurfaceChanged(
             ownedSurface !== surface || !videoDecoder.isCurrentSurface(surface),
@@ -2437,7 +2600,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         )
         isSurfaceSet = true
 
-        videoDecoder.setSurface(surface)
+        videoDecoder.setSurface(surface, kind)
         ownedSurface = surface
         if (surfaceChanged) {
             // A replacement target must not strand a pending gain. A resize of the same
@@ -2486,18 +2649,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
         }
 
-        // Explicitly check and set video dimensions if already known by the decoder
-        // This handles cases where the activity is recreated but the decoder already has dimensions
-        val currentVideoWidth = videoDecoder.videoWidth
-        val currentVideoHeight = videoDecoder.videoHeight
-
-        if (currentVideoWidth > 0 && currentVideoHeight > 0) {
-            AppLog.i("[AapProjectionActivity] Decoder already has dimensions: ${currentVideoWidth}x$currentVideoHeight. Applying to view.")
-            runOnUiThread {
-                projectionView.setVideoSize(currentVideoWidth, currentVideoHeight)
-                ProjectionViewScaler.updateScale(projectionView as View, currentVideoWidth, currentVideoHeight)
-            }
-        }
+        // A recreated activity can attach after dimensions are known. Reannounce through the
+        // same source-owned notification path instead of posting an unfenced width/height pair.
+        videoDecoder.notifyVideoDimensions()
     }
 
     /** Only a surface belonging to the completed root layout may change persistent geometry. */
@@ -2505,7 +2659,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val prevUsableW = HeadUnitScreenConfig.getUsableWidth()
         val prevUsableH = HeadUnitScreenConfig.getUsableHeight()
         val anchorMoved = HeadUnitScreenConfig.updateSurfaceDimensions(width, height)
-        val shouldCache = !App.isPiPActive
+        // Only a projection on screen is remembered: a surface laid out behind the keyguard is the
+        // keyguard's portrait, and the next session would be negotiated from it.
+        val shouldCache = HeadUnitScreenConfig.readingDescribesProjection(this)
 
         // Cache the usable area, already normalised by the screen config, even when it matched.
         val canvasW = HeadUnitScreenConfig.getUsableWidth()
@@ -2519,7 +2675,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             settings.cachedSurfaceHeight = canvasH
             settings.cachedSurfaceSettingsHash = canvasHash
         } else if (!shouldCache) {
-            AppLog.i("[UI_DEBUG_FIX] Skipping surface dimension cache update due to transient orientation mismatch: ${width}x${height}")
+            AppLog.i("[UI_DEBUG_FIX] Not remembering the ${width}x${height} surface: the projection is not on screen (keyguard, dark screen or picture-in-picture)")
         }
         if (anchorMoved) {
             AppLog.i("[UI_DEBUG_FIX] Surface mismatch! Expected: ${prevUsableW}x${prevUsableH}, Actual: ${width}x${height}")
@@ -2561,11 +2717,18 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     }
 
 
-    override fun onVideoDimensionsChanged(width: Int, height: Int) {
-        AppLog.i("[AapProjectionActivity] Received video dimensions: ${width}x$height")
+    override fun onVideoDimensionsChanged(dimensions: VideoDimensions) {
+        // Registration precedes view setup in onCreate; onSurfaceChanged reannounces anything
+        // received before the target exists. Capture it before logging/posting can yield.
+        if (!::projectionView.isInitialized) return
+        val target = projectionView
+        AppLog.i("[AapProjectionActivity] Received video dimensions: ${dimensions.width}x${dimensions.height}")
         runOnUiThread {
-            projectionView.setVideoSize(width, height)
-            ProjectionViewScaler.updateScale(projectionView as View, width, height)
+            // Main-thread serialization covers the two mutations, not a decoder lock. Validate
+            // the original notification here, never acquire replacement ownership for old work.
+            if (projectionView !== target || !dimensions.isCurrent()) return@runOnUiThread
+            target.setVideoSize(dimensions.width, dimensions.height)
+            ProjectionViewScaler.updateScale(target as View, dimensions.width, dimensions.height)
         }
     }
 
@@ -2600,7 +2763,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         val reannounced = reannounceMargins()
         runOnUiThread {
             val view = projectionView as? View ?: return@runOnUiThread
-            ProjectionViewScaler.updateScale(view, videoDecoder.videoWidth, videoDecoder.videoHeight)
+            val dimensions = videoDecoder.videoSize
+            ProjectionViewScaler.updateScale(view, dimensions.width, dimensions.height)
         }
         return reannounced
     }
@@ -2609,7 +2773,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun onFallbackAdopted() {
         runOnUiThread {
             val view = projectionView as? View ?: return@runOnUiThread
-            ProjectionViewScaler.updateScale(view, videoDecoder.videoWidth, videoDecoder.videoHeight)
+            val dimensions = videoDecoder.videoSize
+            ProjectionViewScaler.updateScale(view, dimensions.width, dimensions.height)
         }
     }
 
@@ -2730,11 +2895,27 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             return super.dispatchKeyEvent(event)
         }
 
-        // 1. Let the system handle volume keys and unmapped back keys.
+        // Locked: Back goes on to the back callback (which asks to unlock), volume stays local,
+        // everything else is dropped here. The transport would drop it too.
+        if (LockedInputPolicy.engaged) {
+            return when (event.keyCode) {
+                KeyEvent.KEYCODE_BACK,
+                KeyEvent.KEYCODE_VOLUME_UP,
+                KeyEvent.KEYCODE_VOLUME_DOWN,
+                KeyEvent.KEYCODE_VOLUME_MUTE -> super.dispatchKeyEvent(event)
+                else -> true
+            }
+        }
+
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, event.keyCode, "projection")) {
+            return true
+        }
+
+        // 1. Let the system handle unmapped back keys and local volume keys.
         // If Back was explicitly learned in Keymap and transport is running,
         // route it through CommManager so it can be remapped and sent to Android Auto.
-        if (commManager.connectionState.value is CommManager.ConnectionState.TransportStarted &&
-            ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
+        val transportStarted = commManager.connectionState.value is CommManager.ConnectionState.TransportStarted
+        if (transportStarted && ProjectionKeyPolicy.shouldRouteBackKeyToProjection(cachedKeyBindings, event.keyCode)) {
             commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "projection")
             return true
         }
@@ -2750,14 +2931,16 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         // 1c. Volume keys go to the phone when the user chose that: a phone that keeps its own audio
         // does not hear this head unit's volume.
-        if (settings.volumeKeysToPhone &&
-            commManager.connectionState.value is CommManager.ConnectionState.TransportStarted &&
-            ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
+        val volumeToPhone = settings.volumeKeysToPhone
+        if (volumeToPhone && transportStarted && ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
             commManager.sendKey(event.keyCode, action == KeyEvent.ACTION_DOWN, event.downTime, "volume-to-phone")
             return true
         }
 
-        if (event.keyCode == KeyEvent.KEYCODE_BACK || ProjectionKeyPolicy.isVolumeKey(event.keyCode)) {
+        // A bound volume key goes on to CommManager like any other key.
+        if (event.keyCode == KeyEvent.KEYCODE_BACK ||
+            ProjectionKeyPolicy.isLocalKey(event.keyCode, cachedKeyBindings, volumeToPhone, "projection") ||
+            (ProjectionKeyPolicy.isVolumeKey(event.keyCode) && !transportStarted)) {
             return super.dispatchKeyEvent(event)
         }
 
@@ -2766,8 +2949,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         return true
     }
 
-    private fun onKeyEvent(keyCode: Int, isPress: Boolean) {
+    private fun onKeyEvent(keyCode: Int, isPress: Boolean, route: String?) {
         // Broadcasts (e.g. from CarKeyReceiver) still use this path.
+        if (LockedInputPolicy.engaged) {
+            AppLog.i("AapProjectionActivity: key broadcast $keyCode ignored, the unit is locked")
+            return
+        }
+        if (ProjectionKeyPolicy.isIgnored(cachedKeyBindings, keyCode, "key-broadcast")) return
         if (ProjectionKeyPolicy.isHomeKey(keyCode)) {
             if (isPress) {
                 AppLog.i("AapProjectionActivity: KEYCODE_HOME broadcast received -> returning to App Home")
@@ -2775,21 +2963,22 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
             return
         }
+        if (!ProjectionKeyPolicy.broadcastSendsKey(route)) return
         commManager.sendKey(keyCode, isPress, null, "key-broadcast")
     }
 
-    private fun applyStickyOrientation() {
-        if (settings.screenOrientation == Settings.ScreenOrientation.AUTO && HeadUnitScreenConfig.isResolutionLocked) {
-            val target = if (HeadUnitScreenConfig.getNegotiatedWidth() > HeadUnitScreenConfig.getNegotiatedHeight()) {
-                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            } else {
-                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            if (requestedOrientation != target) {
-                AppLog.i("[UI_DEBUG] Sticky Orientation: Session active, forcing orientation to $target")
-                requestedOrientation = target
-            }
+    /** Holds a locked session to the shape it negotiated; true when that hold is in force. */
+    private fun applyStickyOrientation(): Boolean {
+        if (!HeadUnitScreenConfig.isResolutionLocked) return false
+        val target = ScreenOrientationPolicy.sessionOrientation(
+            settings.screenOrientation,
+            negotiatedLandscape = HeadUnitScreenConfig.getNegotiatedWidth() > HeadUnitScreenConfig.getNegotiatedHeight(),
+        ) ?: return false
+        if (requestedOrientation != target) {
+            AppLog.i("[UI_DEBUG] Sticky Orientation: Session active (${settings.screenOrientation}), forcing orientation to $target")
+            requestedOrientation = target
         }
+        return true
     }
 
     override fun onDestroy() {
@@ -2818,6 +3007,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             unregisterReceiver(keyEventReceiver)
             isKeyEventReceiverRegistered = false
         }
+        // The input hold keeps its last state on purpose: a unit that was locked stays held
+        // until the next projection screen reads the lock state again.
+        if (isLockStateReceiverRegistered) {
+            unregisterReceiver(lockStateReceiver)
+            isLockStateReceiverRegistered = false
+        }
+        exitDialog = null
         // Defensive cleanup: if the activity is destroyed while the loading
         // overlay is still up (early connection failure, system kill,
         // configuration change before first frame), the VideoView's surface
@@ -2843,6 +3039,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     companion object {
         /** Long enough for a surface callback to arrive first on a return, short enough to beat the stall window. */
         private const val RETURN_REARM_DELAY_MS = 300L
+        /** Shortest gap between two "Locked" hints. */
+        private const val LOCKED_HINT_INTERVAL_MS = 5_000L
         const val EXTRA_FOCUS = "focus"
 
         /** Set by a caller that opens this screen just before it starts a session. */
@@ -2895,16 +3093,52 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         if (!HeadUnitScreenConfig.isResolutionLocked) {
             HeadUnitScreenConfig.init(this, resources.displayMetrics, settings)
         }
+        scheduleShapeCheck()
+    }
+
+    private fun scheduleShapeCheck() {
+        watchdogHandler.removeCallbacks(shapeCheckRunnable)
+        watchdogHandler.postDelayed(shapeCheckRunnable, ScreenOrientationPolicy.SHAPE_SETTLE_MS)
+    }
+
+    /** Ends a session whose window settled in the other shape, so it lands again drawn in that one. */
+    private fun redrawIfTurned() {
+        val negotiated = HeadUnitScreenConfig.announcedShape()
+        val window = when (resources.configuration.orientation) {
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE -> ScreenOrientationPolicy.Normalisation.LANDSCAPE
+            android.content.res.Configuration.ORIENTATION_PORTRAIT -> ScreenOrientationPolicy.Normalisation.PORTRAIT
+            else -> null
+        }
+        val connected = commManager.isConnected
+        val ours = HeadUnitScreenConfig.readingDescribesProjection(this)
+        if (!connected || !ScreenOrientationPolicy.redrawsSession(negotiated, window, ours, shapeRedrawnFor)) {
+            // Only when the two disagree: the same shape is the common case and has nothing to say.
+            if (window != null && window != negotiated) {
+                AppLog.i(
+                    "[AapProjectionActivity] The window is $window and the stream ${negotiated ?: "unknown"}, " +
+                        "not redrawing: connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
+                )
+            }
+            return
+        }
+        AppLog.i(
+            "[AapProjectionActivity] The window turned $window under a session drawn $negotiated: " +
+                "reconnecting so Android Auto draws it $window."
+        )
+        shapeRedrawnFor = window
+        commManager.disconnect(
+            isUserExit = false,
+            honorKillOnDisconnect = false,
+            reason = CommManager.DisconnectReason.SETTINGS_RESTART,
+        )
     }
 
     private fun applyOrientationSettings() {
+        if (applyStickyOrientation()) return
         val screenOrientation = settings.screenOrientation
         if (screenOrientation == Settings.ScreenOrientation.AUTO) {
-            applyStickyOrientation()
-            if (!HeadUnitScreenConfig.isResolutionLocked) {
-                // Before resolution is locked, allow sensor to orient the activity
-                requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
-            }
+            // Before resolution is locked, allow sensor to orient the activity
+            requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
         } else {
             requestedOrientation = screenOrientation.androidOrientation
         }
@@ -2960,8 +3194,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
 
         projectionView.addCallback(this)
-        // Baseline for the "no frame drawn while streaming" renderer check (issue #767).
-        projectionStartMs = SystemClock.elapsedRealtime()
         placeDimmer()
         performanceOverlay.bringToFront()
         nightOverlay?.takeIf { it.visibility == View.VISIBLE }?.bringToFront()

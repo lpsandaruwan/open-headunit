@@ -3,24 +3,12 @@ package com.andrerinas.openheadunit.input
 import android.view.KeyEvent
 
 /**
- * Decodes the steering-wheel media keys of a Dongfeng head unit from the log lines its input
- * service writes.
- *
- * On these units the wheel buttons are not Android `KeyEvent`s and not broadcasts. The MCU hands
- * them to `com.dftc.carinput` (a system service), which passes them to clients that registered for a
- * key — `com.dftc.media` is the only one, and it drops them unless the stock CarPlay or radio source
- * is on its media card. Registering needs `df.carinput.permission.MONITOR_INPUT`, which only system
- * apps can hold, so the one thing an ordinary app can see is the line the service logs for every
- * key it dispatches:
- * ```
- *   I/DF_CARINPUT( 2140): [Capture]dispatchHWKeyEvent: inputKey=12,inputAction=0
- * ```
- * Reading it needs `READ_LOGS`, granted once with `pm grant`. Measured on a Dongfeng "BOX" unit
- * (Android 10): each press logs one `inputAction=0` and, on release, one `2` (short) or `3` (long).
+ * Dongfeng wheel keys, read from the line `com.dftc.carinput` logs for each key it dispatches:
+ * `dispatchHWKeyEvent: inputKey=12,inputAction=0`. Action 0 is a press; 2 (short) or 3 (long) a release.
+ * The service hands keys only to system apps, so its log is the one place an app can see them.
  */
 object DongfengWheelKey {
 
-    /** The service whose log tag carries the key lines, and the package that identifies the unit. */
     const val LOG_TAG = "DF_CARINPUT"
     const val INPUT_PACKAGE = "com.dftc.carinput"
 
@@ -30,7 +18,6 @@ object DongfengWheelKey {
 
     private val LINE = Regex("""dispatchHWKeyEvent: inputKey=(\d+),inputAction=(\d+)""")
 
-    /** Wheel key numbers seen in the logs, mapped to the Android key the phone should receive. */
     private val KEYS = mapOf(
         11 to KeyEvent.KEYCODE_MEDIA_PREVIOUS,
         12 to KeyEvent.KEYCODE_MEDIA_NEXT,

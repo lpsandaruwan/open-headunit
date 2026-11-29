@@ -26,6 +26,7 @@ object ScreenSettingsHash {
         forcedScale: Boolean,
         normalisation: ScreenOrientationPolicy.Normalisation,
         renderScalePercent: Int = RenderScalePolicy.FULL,
+        dpiAutoLayout: String = "",
     ): Int {
         var hash = 17
         hash = 31 * hash + resolutionId
@@ -41,8 +42,9 @@ object ScreenSettingsHash {
         hash = 31 * hash + videoFitMode
         hash = 31 * hash + (if (forcedScale) 1 else 0)
         hash = 31 * hash + normalisation.ordinal
-        // Folded only when set, so every measurement taken before the setting existed still matches.
+        // Folded only when set, so every measurement taken before either setting existed still matches.
         if (renderScalePercent != RenderScalePolicy.FULL) hash = 31 * hash + renderScalePercent
+        if (dpiAutoLayout.isNotEmpty()) hash = 31 * hash + dpiAutoLayout.hashCode()
         return hash
     }
 }

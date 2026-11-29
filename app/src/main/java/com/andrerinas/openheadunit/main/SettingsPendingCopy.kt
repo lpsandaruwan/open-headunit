@@ -1,6 +1,7 @@
 package com.andrerinas.openheadunit.main
 
 import com.andrerinas.openheadunit.aap.protocol.messages.BluetoothAnnouncePolicy
+import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
@@ -18,6 +19,7 @@ import com.andrerinas.openheadunit.utils.Settings
 class SettingsPendingCopy {
     var useGps: Boolean? = null
     var showNavigationNotifications: Boolean? = null
+    var navigationUpdateSharePackages: Set<String>? = null
     var syncMediaSessionAaMetadata: Boolean? = null
     var autoResumePlaybackOnReconnect: Boolean? = null
     var resolution: Int? = null
@@ -31,6 +33,7 @@ class SettingsPendingCopy {
     var forceSoftware: Boolean? = null
     var softwareVideoDecoder: Settings.SoftwareVideoDecoder? = null
     var videoCodec: String? = null
+    var galCompatibilityMode: Boolean? = null
     var fpsLimit: Int? = null
     var bluetoothAddress: String? = null
     var bluetoothAnnounceSkip: Boolean? = null
@@ -63,19 +66,22 @@ class SettingsPendingCopy {
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
+    var useSystemHotspot: Boolean? = null
+    var headunitServerNetwork: HeadunitServerNetwork? = null
+    var headunitServerAutoWifiScan: Boolean? = null
     var waitForWifi: Boolean? = null
     var waitForWifiTimeout: Int? = null
     var bluetoothManagerServiceName: String? = null
     var nativeAaIgnoreExternalBt: Boolean? = null
+    var nativeAaEnableBluetooth: Boolean? = null
     var externalBtZbtTransport: Boolean? = null
     var externalBtBlinkTransport: Boolean? = null
     var externalBtZjSocketTransport: Boolean? = null
     var nativeApTransport: NativeStrategy? = null
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode? = null
     var nativeDriverSelectionTimeout: Int? = null
-    var nativePreferredDeviceMac: String? = null
-    var nativePokeBtMacs: Set<String>? = null
-    var nativePokeAllPaired: Boolean? = null
+    var nativePhonesList: List<String>? = null
+    var nativeOnlyListedPhones: Boolean? = null
     var wifiDirectBand: Int? = null
     var wifiDirectStableIdentity: Boolean? = null
     var wifiDirectGroupIdentity: StoredP2pIdentity? = null
@@ -101,6 +107,8 @@ class SettingsPendingCopy {
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
     var raiseProjectionDuringCall: Boolean? = null
+    var showOverLockScreen: Boolean? = null
+    var nightOverlayWhileLocked: Boolean? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -111,10 +119,12 @@ class SettingsPendingCopy {
     var hideBatteryLevel: Boolean? = null
     var hidePhoneSignal: Boolean? = null
     var hideClock: Boolean? = null
+    var hideExitButton: Boolean? = null
 
     fun loadFrom(settings: Settings) {
         useGps = settings.useGpsForNavigation
         showNavigationNotifications = settings.showNavigationNotifications
+        navigationUpdateSharePackages = settings.navigationUpdateSharePackages
         syncMediaSessionAaMetadata = settings.syncMediaSessionWithAaMetadata
         autoResumePlaybackOnReconnect = settings.autoResumePlaybackOnReconnect
         resolution = settings.resolutionId
@@ -128,6 +138,7 @@ class SettingsPendingCopy {
         forceSoftware = settings.forceSoftwareDecoding
         softwareVideoDecoder = settings.softwareVideoDecoder
         videoCodec = settings.videoCodec
+        galCompatibilityMode = settings.galCompatibilityMode
         fpsLimit = settings.fpsLimit
         bluetoothAddress = settings.bluetoothAddress
         bluetoothAnnounceSkip = BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode)
@@ -160,19 +171,22 @@ class SettingsPendingCopy {
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
+        useSystemHotspot = settings.useSystemHotspot
+        headunitServerNetwork = settings.headunitServerNetwork
+        headunitServerAutoWifiScan = settings.headunitServerAutoWifiScan
         waitForWifi = settings.waitForWifiBeforeWifiDirect
         waitForWifiTimeout = settings.waitForWifiTimeout
         bluetoothManagerServiceName = settings.bluetoothManagerServiceName
         nativeAaIgnoreExternalBt = settings.nativeAaIgnoreExternalBt
+        nativeAaEnableBluetooth = settings.nativeAaEnableBluetooth
         externalBtZbtTransport = settings.externalBtZbtTransport
         externalBtBlinkTransport = settings.externalBtBlinkTransport
         externalBtZjSocketTransport = settings.externalBtZjSocketTransport
         nativeApTransport = settings.nativeApStrategy
         nativeDriverSelectionMode = settings.nativeDriverSelectionMode
         nativeDriverSelectionTimeout = settings.nativeDriverSelectionTimeoutSec
-        nativePreferredDeviceMac = settings.nativePreferredDeviceMac
-        nativePokeBtMacs = settings.nativePokeBtMacs
-        nativePokeAllPaired = settings.nativePokeAllPairedDevices
+        nativePhonesList = settings.nativePhonesList
+        nativeOnlyListedPhones = settings.nativeOnlyListedPhones
         wifiDirectBand = settings.wifiDirectBand
         wifiDirectStableIdentity = settings.wifiDirectStableIdentity
         wifiDirectGroupIdentity = settings.wifiDirectGroupIdentity
@@ -198,6 +212,8 @@ class SettingsPendingCopy {
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
         raiseProjectionDuringCall = settings.raiseProjectionDuringCall
+        showOverLockScreen = settings.showOverLockScreen
+        nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -208,11 +224,13 @@ class SettingsPendingCopy {
         hideBatteryLevel = settings.hideBatteryLevel
         hidePhoneSignal = settings.hidePhoneSignal
         hideClock = settings.hideClock
+        hideExitButton = settings.hideExitButton
     }
 
     fun differsFrom(settings: Settings): Boolean =
         useGps != settings.useGpsForNavigation ||
         showNavigationNotifications != settings.showNavigationNotifications ||
+        navigationUpdateSharePackages != settings.navigationUpdateSharePackages ||
         syncMediaSessionAaMetadata != settings.syncMediaSessionWithAaMetadata ||
         autoResumePlaybackOnReconnect != settings.autoResumePlaybackOnReconnect ||
         resolution != settings.resolutionId ||
@@ -226,6 +244,7 @@ class SettingsPendingCopy {
         forceSoftware != settings.forceSoftwareDecoding ||
         softwareVideoDecoder != settings.softwareVideoDecoder ||
         videoCodec != settings.videoCodec ||
+        galCompatibilityMode != settings.galCompatibilityMode ||
         fpsLimit != settings.fpsLimit ||
         bluetoothAddress != settings.bluetoothAddress ||
         bluetoothAnnounceSkip != BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode) ||
@@ -258,19 +277,22 @@ class SettingsPendingCopy {
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
+        useSystemHotspot != settings.useSystemHotspot ||
+        headunitServerNetwork != settings.headunitServerNetwork ||
+        headunitServerAutoWifiScan != settings.headunitServerAutoWifiScan ||
         waitForWifi != settings.waitForWifiBeforeWifiDirect ||
         waitForWifiTimeout != settings.waitForWifiTimeout ||
         bluetoothManagerServiceName != settings.bluetoothManagerServiceName ||
         nativeAaIgnoreExternalBt != settings.nativeAaIgnoreExternalBt ||
+        nativeAaEnableBluetooth != settings.nativeAaEnableBluetooth ||
         externalBtZbtTransport != settings.externalBtZbtTransport ||
         externalBtBlinkTransport != settings.externalBtBlinkTransport ||
         externalBtZjSocketTransport != settings.externalBtZjSocketTransport ||
         nativeApTransport != settings.nativeApStrategy ||
         nativeDriverSelectionMode != settings.nativeDriverSelectionMode ||
         nativeDriverSelectionTimeout != settings.nativeDriverSelectionTimeoutSec ||
-        nativePreferredDeviceMac != settings.nativePreferredDeviceMac ||
-        nativePokeBtMacs != settings.nativePokeBtMacs ||
-        nativePokeAllPaired != settings.nativePokeAllPairedDevices ||
+        nativePhonesList != settings.nativePhonesList ||
+        nativeOnlyListedPhones != settings.nativeOnlyListedPhones ||
         wifiDirectBand != settings.wifiDirectBand ||
         wifiDirectStableIdentity != settings.wifiDirectStableIdentity ||
         wifiDirectGroupIdentity != settings.wifiDirectGroupIdentity ||
@@ -296,6 +318,8 @@ class SettingsPendingCopy {
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
         raiseProjectionDuringCall != settings.raiseProjectionDuringCall ||
+        showOverLockScreen != settings.showOverLockScreen ||
+        nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||
@@ -305,5 +329,6 @@ class SettingsPendingCopy {
         systemVolumeOffset != settings.systemVolumeOffset ||
         hideBatteryLevel != settings.hideBatteryLevel ||
         hidePhoneSignal != settings.hidePhoneSignal ||
-        hideClock != settings.hideClock
+        hideClock != settings.hideClock ||
+        hideExitButton != settings.hideExitButton
 }

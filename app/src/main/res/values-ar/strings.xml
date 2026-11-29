@@ -75,6 +75,7 @@
     <string name="night_overlay_dismiss">اضغط للعودة إلى العرض</string>
     <string name="night_overlay_meters">%1$d م</string>
     <string name="night_overlay_kilometers">%1$.1f كم</string>
+    <string name="night_overlay_kilometers_whole">%1$d كم</string>
     <string name="night_overlay_navigation">%1$s · %2$s</string>
     <string name="night_overlay_left">يسارًا</string>
     <string name="night_overlay_right">يمينًا</string>
@@ -342,7 +343,7 @@
     <string name="auto_connect_help">تعمل هذه الطرق تلقائيا عند فتح التطبيق. قم بتمكين الطرق التي تريدها، ثم اسحب لضبط الترتيب. سيتم استخدام أول طريقة ممكّنة تنجح.</string>
     <string name="auto_connect_screen_help">يحدد كيف يتصل التطبيق تلقائيًا عند فتحه. فعّل الطرق التي تريدها واسحبها إلى ترتيب المحاولة. تُستخدم أول طريقة تنجح. يمنح التأخير شبكة Wi-Fi وقتًا للاستيقاظ على وحدة بطيئة. لا شيء هنا يغيّر اتصالًا تبدأه بنفسك. يطبّق «حفظ» التغييرات.</string>
     <string name="dpi_screen_help">يحدد كثافة البكسلات التي يرسم بها Android Auto. تكبّر قيمة DPI الأعلى الأيقونات والنص فيتسع أقل على الشاشة. تصغّرها قيمة DPI الأدنى فيتسع أكثر. «تلقائي» يستخدم كثافة هذا الجهاز. تُطبَّق القيمة الجديدة عند الاتصال التالي.</string>
-    <string name="keymap_screen_help">يربط مفاتيح هذه الوحدة وأزرارها بإجراءات: مفتاح Android Auto، أو إجراء على شاشة الإسقاط، أو تشغيل تطبيق. المس «إضافة ربط مفتاح»، واضغط المفتاح، ثم اختر الإجراء. المس ربطًا لتغييره أو إزالته. تحذف «إعادة تعيين» كل الروابط.</string>
+    <string name="keymap_screen_help">يربط مفاتيح هذه الوحدة وأزرارها بإجراءات: مفتاح Android Auto، أو إجراء على شاشة الإسقاط، أو تشغيل تطبيق. المس «إضافة ربط مفتاح»، واضغط المفتاح، ثم اختر الإجراء. المس ربطًا لتغييره أو إزالته. يتجاهل «عدم اتخاذ إجراء» المفتاح في كل المسارات الفعلية. تحذف «إعادة تعيين» كل الروابط.</string>
     <string name="customization_screen_help">يغيّر مظهر الشاشة الرئيسية لهذا التطبيق: صورة الخلفية وألوان الأزرار الأربعة وحجمها وحجم النص. يتحكم الإعداد الليلي في الخلفية في الوضع الداكن. لا يغيّر أيٌّ من هذا ما يعرضه Android Auto في الإسقاط.</string>
     <string name="loading_screen_screen_help">يحدد الصورة أو الفيديو القصير المعروض أثناء بدء Android Auto. اختر صورة أو فيديو حتى 10 ميغابايت، وكيّفه ليناسب الشاشة، وكرّر الرسوم المتحركة القصيرة. يمكنك أيضًا إخفاء نص البدء. تعيد «إزالة» الشاشة الافتراضية.</string>
     <string name="auto_connect_priority">الأولوية %d</string>
@@ -353,6 +354,9 @@
     <string name="auto_connecting_single_usb">جارٍ الاتصال تلقائيًا بجهاز USB…</string>
     <string name="video_codec">ترميز الفيديو</string>
     <string name="video_codec_help">يختار صيغة الفيديو التي يرسلها الهاتف. «تلقائي» يترك للتطبيق الاختيار مما تستطيع هذه الوحدة فك ترميزه. يمنح H.265 صورة أوضح بمعدل البيانات نفسه. يعمل H.264 على كل مفكّك ترميز. غيّره إذا تقطعت الصورة أو بقيت سوداء. يُطبَّق الاختيار من الاتصال التالي.</string>
+    <string name="gal_compatibility_mode">وضع التوافق (GAL 1.2)</string>
+    <string name="gal_compatibility_mode_summary">يطلب الإصدار الأصلي من البروتوكول فقط. يسري عند الاتصال التالي.</string>
+    <string name="gal_compatibility_mode_help">يطلب التطبيق من الهاتف GAL 6.1، ويطلب 1.6 إذا ردّ Android Auto على الهاتف بإصدار أقدم. تتيح هذه الإصدارات ميزات أحدث للصوت والفيديو والعرض. فعّل هذا الوضع فقط إذا اتصل الهاتف ثم ظهرت مشكلات في عمله. عندئذ يطلب التطبيق GAL 1.2 كما في إصداراته السابقة، دون تلك الميزات. GAL هو بروتوكول الإسقاط، وليس إصدار Android أو إصدار تطبيق Android Auto. يسري عند الاتصال التالي.</string>
     <string name="fps_limit">حد معدل الإطارات</string>
     <string name="fps_limit_help">أعلى معدل إطارات تطلبه هذه الوحدة من Android Auto. القيمة 60 تعطي حركة أكثر سلاسة لكنها تحتاج نطاقًا تردديًا وقدرة ترميز أكبر. اختر 30 إذا تأخرت الصورة أو تقطعت. يسري عند الاتصال التالي.</string>
     <string name="save">حفظ</string>
@@ -389,7 +393,7 @@
     <string name="attach_hw_dsp_equalizer_description">يربط تأثير معادل صوت وهمي بجلسة الصوت لفرض التوجيه عبر DSP للأجهزة في وحدات معينة. اتركه معطلاً إذا كنت تستخدم ViPER4Android / ViperFX أو إذا كان الصوت مكتوماً على إصدارات Android القديمة.</string>
     <string name="attach_hw_dsp_equalizer_summary">يرفق معادلًا صوتيًا وهميًا لفرض التوجيه عبر DSP العتاد على بعض الوحدات.</string>
     <string name="audio_volume_offset">تعويض مستوى الصوت</string>
-    <string name="audio_volume_offset_help">يحدد مستوى صوت ثلاثة مسارات صوتية من Android Auto على هذه الوحدة: الوسائط وإرشادات الملاحة وأصوات النظام. يتراوح كل منها من 0% إلى 200%. عند 100% يُشغَّل المسار كما يرسله الهاتف. استخدمه لموازنة صوت الملاحة مع الموسيقى.</string>
+    <string name="audio_volume_offset_help" formatted="false">يحدد مستوى صوت ثلاثة مسارات صوتية من Android Auto على هذه الوحدة: الوسائط وإرشادات الملاحة وأصوات النظام. يتراوح كل منها من 0% إلى 200%. عند 100% يُشغَّل المسار كما يرسله الهاتف. استخدمه لموازنة صوت الملاحة مع الموسيقى.</string>
     <string name="mic_input_source">مصدر إدخال الميكروفون</string>
     <string name="mic_input_source_description">اختر مصدر الصوت للميكروفون.</string>
     <string name="mic_input_source_help">يختار مصدر الصوت في Android الذي يسجل منه التطبيق. «افتراضي» يترك القرار للنظام. «ميكروفون» يسجل الصوت الخام. «التعرف على الصوت» و«الاتصال الصوتي» يضيفان مرشحات الضوضاء والصدى في النظام. «سماعة بلوتوث» تسجل عبر سماعة Bluetooth. غيّره إذا كان الهاتف لا يسمعك. إذا كان Android Auto متصلًا، فإن حفظ التغيير يوقف الجلسة.</string>
@@ -448,6 +452,7 @@
     <string name="key_assigned">تم تعيين \'%1$s\' إلى \'%2$s\'</string>
     <string name="action_picker_title">اختر إجراءً</string>
     <string name="action_remove_binding">إزالة الربط</string>
+    <string name="key_do_nothing">عدم اتخاذ إجراء</string>
     <string name="action_section_projection">شاشة الإسقاط</string>
     <string name="action_section_aa_keys">مفاتيح Android Auto</string>
     <string name="action_section_apps">التطبيقات</string>
@@ -699,6 +704,14 @@
     <string name="server_mode_manual">يدوي</string>
     <string name="server_mode_auto">تلقائي</string>
     <string name="server_mode_help">«تلقائي» يبحث في الشبكة عن خادم الوحدة الرئيسية على الهاتف ويتصل تلقائيًا. «يدوي» لا يبحث. تتصل من قائمة الشبكات أو بعنوان الهاتف.</string>
+    <string name="headunit_server_network_label">طريقة الاتصال</string>
+    <string name="headunit_server_network_phone">نقطة اتصال الهاتف</string>
+    <string name="headunit_server_network_unit">نقطة اتصال الوحدة</string>
+    <string name="headunit_server_network_shared">WiFi مشترك</string>
+    <string name="headunit_server_network_help">شبكة WiFi التي يتشاركها الهاتف وهذه الوحدة. نقطة اتصال الهاتف: تنضم هذه الوحدة إلى نقطة اتصال الهاتف. وحتى ذلك الحين ينتظر البحث عن الهاتف، ويبحث اتصل عبر واي فاي عن نقطة الاتصال أولاً. نقطة اتصال الوحدة: ينضم الهاتف إلى نقطة وصول هذه الوحدة. WiFi مشترك: كلاهما على الموجّه نفسه، ولا يتغير شيء.</string>
+    <string name="headunit_server_auto_wifi_scan">البحث عن نقطة الاتصال تلقائيًا</string>
+    <string name="headunit_server_auto_wifi_scan_summary">ما دامت الشاشة الرئيسية ظاهرة ولا توجد شبكة WiFi متصلة.</string>
+    <string name="headunit_server_auto_wifi_scan_help">ما دامت الشاشة الرئيسية ظاهرة وهذه الوحدة غير متصلة بأي شبكة WiFi، تطلب من Android بحثًا عن WiFi: فورًا، ثم كل 35 ثانية لمدة دقيقتين، ثم مرة كل دقيقة. وهكذا تنضم الوحدة إلى نقطة اتصال الهاتف أسرع. يسمح Android بأربع عمليات بحث في دقيقتين، ولا يسمح بأي منها في الخلفية.</string>
 
     <string name="helper_strategy_label">طريقة اتصال المساعد</string>
     <string name="helper_strategy_help">يختار كيف يتشارك الهاتف وهذه الوحدة شبكة في وضع Wireless Helper. يستخدم «WiFi عادي» شبكة يتشاركها الطرفان أصلًا. ينشئ WiFi Direct رابطًا خاصًا. «الأجهزة القريبة» نسخة تجريبية. تنضم «نقطة اتصال الهاتف» إلى نقطة اتصال الهاتف. تجعل «نقطة اتصال الشاشة» هذه الوحدة نقطة الوصول. غيّره إذا لم يعثر الهاتف على هذه الوحدة.</string>
@@ -1017,16 +1030,10 @@
     <string name="onb_automation_more_hint">يمكنك العثور على المزيد من الخيارات في إعدادات الاتصال التلقائي والتشغيل التلقائي.</string>
     <string name="onb_dpi_help">يؤدي رفع الـ DPI إلى تكبير أيقونات ونص Android Auto، فيظهر عدد أقل على الشاشة. وخفضه يصغّرها فيظهر المزيد. يُطبَّق عند توصيل Android Auto.</string>
     <string name="onb_change_later">يمكنك تغيير هذا لاحقًا من الإعدادات.</string>
-    <string name="dpi_automatic">تلقائي</string>
-    <string name="dpi_automatic_desc">استخدام كثافة الجهاز.</string>
-    <string name="dpi_widescreen_hint">عند %1$d DPI أو أقل، يعرض Android Auto الخريطة مع بطاقة وسائط بجانبها، ويصغر النص.</string>
-    <string name="dpi_automatic_desc_canvas">يستخدم %1$d DPI لـ %2$s، أي مساحة %3$dx%4$d dp.</string>
     <string name="dpi_row_value_format">%1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_auto_format">تلقائي: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d، أُرسل كـ %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">يحتاج Android Auto إلى مساحة لا تقل عن 748x450 dp، لذلك يُرسل %1$d DPI على أنه %2$d.</string>
-    <string name="dpi_clamped_note_portrait">في الوضع الرأسي، يتجاهل Google Maps على Android Auto اللمس على مساحة أضيق من 730 dp، لذلك يُرسل %1$d DPI على أنه %2$d.</string>
-    <string name="dpi_portrait_override_note">يُرسل %1$d DPI كما تم اختياره. في الوضع الرأسي، قد يتجاهل Google Maps على Android Auto اللمس عند تجاوز %2$d DPI.</string>
     <string name="dpi_floor_override_note">يُرسل %1$d DPI كما تم اختياره. عند تجاوز %2$d DPI تصبح المساحة أصغر من 748x450 dp التي يحتاج إليها Android Auto، وقد يعرض تخطيطًا مصغرًا.</string>
     <string name="onb_conn_usb_label">USB (أو محول)</string>
     <string name="onb_connection_self_detail">يشغّل الوضع المستقل Android Auto على هذا الجهاز دون توصيل هاتف.</string>
@@ -1042,7 +1049,6 @@
     <string name="resolution_use_anyway">استخدام على أي حال</string>
     <string name="resolution_use_recommended">استخدام الموصى به</string>
     <string name="dpi_input_hint">DPI</string>
-    <string name="onb_dpi_huge">ضخم</string>
     <string name="onb_vehicle_title">سيارتك</string>
     <string name="onb_vehicle_input_hint">العلامة أو الاسم</string>
     <string name="onb_vehicle_help_aa">يُرسَل هذا الاسم إلى Android Auto. ويظهر في سجل اتصالات هاتفك وعلى شاشة الترحيب في Android Auto.</string>
@@ -1140,7 +1146,6 @@
         <item>Volkswagen</item>
         <item>Volvo</item>
     </string-array>
-    <string name="onb_dpi_recommended">الموصى به لشاشتك: %1$d dpi</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="pixel_aspect_ratio">نسبة أبعاد البكسل</string>
     <string name="pixel_aspect_ratio_help">غيّر هذا فقط إذا بدت الدوائر كأشكال بيضاوية على هذه الشاشة. يحدث ذلك عندما تكون وحدات البكسل في اللوحة غير مربعة. القيمة 10000 تعني بكسل مربعة.</string>
@@ -1265,6 +1270,10 @@
     <string name="connection_issue_banner_bt_silent">اتصل هاتفك عبر البلوتوث، لكن بلوتوث هذه الوحدة لم يستطع إرسال أي شيء إليه. انقر لاختيار وضع لا يحتاج إليه، مثل Wireless Helper.</string>
     <string name="connection_issue_banner_bssid">لم يُخبَر هاتفك بأي شبكة عليه الانضمام إليها، لأن هذه الوحدة رفضت مشاركة عنوان WiFi الخاص بها. شغّل خدمة الموقع، أو انقر لإدخال العنوان يدويًا.</string>
     <string name="connection_issue_banner_hotspot_off">نقطة اتصال هذه الوحدة متوقفة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. شغّلها، أو انقر للسماح للتطبيق بتشغيلها.</string>
+    <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
+    <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
+    <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
+    <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والنطاق والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>
     <string name="connection_issue_banner_wifi_direct_refused">تعذر على هذه الوحدة إنشاء شبكة WiFi Direct لهاتفك. جرّب فصلها عن شبكة WiFi أخرى، أو انقر لاستخدام نقطة اتصالها بدلاً من ذلك.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">يستمر تطبيق آخر في إيقاف تشغيل WiFi Direct، وعادة ما يكون تطبيق عرض مثبّتًا مسبقًا مثل ZLink أو CarLife. عطّله، أو انقر لاستخدام نقطة الاتصال بدلاً من ذلك.</string>
     <string name="connection_issue_banner_hotspot_config">لن تشارك هذه الوحدة اسم نقطة اتصالها وكلمة مرورها مع التطبيق. انقر لإدخالهما يدويًا.</string>
@@ -1323,8 +1332,15 @@
     <string name="failed_aa_not_system">فشل: أندرويد أوتو غير مثبت كتطبيق نظام!</string>
     <string name="failed_aa_not_installed">فشل: أندرويد أوتو غير مثبت!</string>
     <string name="raise_projection_during_call">البقاء في Android Auto أثناء المكالمات</string>
-    <string name="raise_projection_during_call_description">الوضع الذاتي فقط. يُعيد العرض فوق شاشة اتصال الهاتف بحيث يتم الرد على المكالمات وإنهاؤها من واجهة Android Auto.</string>
-    <string name="raise_projection_during_call_summary">للوضع الذاتي فقط. يعرض الإسقاط فوق شاشة المكالمة في الهاتف.</string>
+    <string name="raise_projection_during_call_description">في الوضع الذاتي، يُعيد العرض فوق شاشة اتصال الهاتف بحيث يتم الرد على المكالمات وإنهاؤها من واجهة Android Auto. وفي وحدات FYT الرئيسية، يطلب من الوحدة ألا تعرض شريط المكالمات أو شاشة المكالمات الخاصة بها أثناء ظهور Android Auto في الواجهة الأمامية. قد لا يعمل هذا على كل وحدة أو إصدار برنامج ثابت.</string>
+    <string name="raise_projection_during_call_summary">الوضع الذاتي وأجهزة FYT. يخفي شاشة المكالمة. قد لا يعمل على كل جهاز.</string>
+    <string name="show_over_lock_screen">عرض فوق شاشة القفل</string>
+    <string name="show_over_lock_screen_summary">تبقى الخريطة والاتجاهات ظاهرة أثناء القفل. اللمس والأزرار لا تعمل.</string>
+    <string name="show_over_lock_screen_help">يعرض صورة Android Auto فوق شاشة القفل، لتتمكن من قراءة الخريطة والاتجاهات دون فتح القفل. أثناء قفل هذا الجهاز لا يصل أي شيء إلى الهاتف: يتم حجب اللمس والأزرار ووحدة التحكم الدوّارة وزر الصوت، وتُعرض الخريطة في المقدمة. اضغط رجوع لفتح القفل برمز PIN أو النمط أو كلمة المرور؛ بعد ذلك يعمل كل شيء كالمعتاد. لا تتأثر الموسيقى والمكالمات والمساعد الصوتي على الهاتف نفسه.</string>
+    <string name="show_over_lock_screen_locked_toast">مقفل. اضغط رجوع لفتح القفل.</string>
+    <string name="night_overlay_while_locked">تراكب الليل أثناء القفل</string>
+    <string name="night_overlay_while_locked_summary">الساعة والمنعطف التالي والمقطع بدل الخريطة.</string>
+    <string name="night_overlay_while_locked_help">أثناء قفل هذا الجهاز، يعرض تراكب الليل بدل صورة Android Auto: الساعة والمنعطف التالي والمقطع الجاري تشغيله على خلفية داكنة. تُحجب الخريطة والأماكن المحفوظة ونوافذ Android Auto المنبثقة، مثل اسم المتصل. يعيد إلغاء القفل عرض الصورة. لا يغيّر هذا إلا ما يعرضه هذا الجهاز ولا يرسل شيئًا إلى الهاتف. حجم النص والخلفية والأسطر المعروضة تُضبط في إعدادات تراكب الليل ضمن “الإيماءات”.</string>
     <string name="audio_stream_settings">تدفقات الصوت</string>
     <string name="audio_stream_settings_description">اختر تدفق النظام الذي تُشغَّل عليه كل قناة من قنوات Android Auto.</string>
     <string name="audio_stream_settings_info">يرسل Android Auto الصوت عبر ثلاث قنوات: الوسائط، والإرشادات، وأصوات النظام. تصل كل قناة إلى وحدة الرأس عبر تدفق نظام، والتدفق الذي تختاره يحدد مفتاح مستوى الصوت الذي تتبعه، وفي كثير من الوحدات ما إذا كان مكبر الصوت سيعمل لها أصلًا. استخدم زر السماعة لسماع نغمة اختبار على التدفق قبل الحفظ.</string>
@@ -1378,11 +1394,9 @@
     <string name="native_driver_selection_mode_off">غير مفعَّل</string>
     <string name="native_driver_selection_mode_auto">تلقائي</string>
     <string name="native_driver_selection_mode_always">السؤال دائمًا</string>
-    <string name="native_driver_selection_help">يحدد متى يسأل التطبيق عن الهاتف المراد استخدامه، إذا كان أكثر من هاتف مقترن يمكن أن يكون هاتف السائق. غير مفعَّل: لا يسأل التطبيق عند فتحه، ويتصل زر WiFi بالهاتف الأرجح. تلقائي: يسأل التطبيق فقط إذا تعذّر عليه معرفة هاتف السائق. إذا كان هناك هاتف واحد متصل عبر Bluetooth، يستخدمه. السؤال دائمًا: يسأل التطبيق عند كل فتح مع اقتران أكثر من هاتف. الهاتف الأرجح هو المتصل، ثم «الهاتف المفضل»، ثم آخر هاتف استُخدم.</string>
+    <string name="native_driver_selection_help">يحدد متى يسأل التطبيق عن الهاتف المراد استخدامه. غير مفعَّل: لا يسأل أبدًا، ويتصل زر WiFi بالهاتف الأرجح. تلقائي: يسأل فقط عند اقتران أكثر من هاتف. إذا كان هناك هاتف واحد متصل عبر Bluetooth، أو هاتف واحد معروف، يستخدمه. السؤال دائمًا: يسأل عند كل تشغيل مع اقتران أكثر من هاتف. وما دامت القائمة مفتوحة، لا يتصل أي هاتف حتى تختار هاتفًا أو ينتهي العد التنازلي. إذا كان هاتفان متصلين، فالهاتف الأرجح هو الأعلى في قائمة الهواتف.</string>
     <string name="native_driver_selection_timeout">العد التنازلي للاتصال التلقائي</string>
     <string name="native_driver_selection_timeout_help">عندما تُفتح قائمة السائقين، تعد تنازليًا ثم تتصل بالهاتف الأرجح. هذا يحدد العد التنازلي، من 3 إلى 30 ثانية. المس هاتفًا قبل النهاية لتختاره بنفسك.</string>
-    <string name="native_driver_preferred_device">الهاتف المفضل</string>
-    <string name="native_driver_preferred_device_help">الهاتف الذي يختاره التطبيق أولًا عندما يمكن أن يكون أكثر من هاتف مقترن هو هاتف السائق. إذا كان هاتف واحد فقط متصلًا عبر Bluetooth، يختاره التطبيق. مع «لا يوجد»، يختار التطبيق آخر هاتف اتصل. تعرض القائمة الهواتف فقط.</string>
     <string name="switch_driver">تبديل الهاتف</string>
     <string name="driver_device_connected">داخل السيارة / متصل</string>
     <string name="driver_device_paired">مقترن</string>
@@ -1396,12 +1410,14 @@
     <string name="no_paired_bt_devices">لم يتم العثور على أجهزة بلوتوث مقترنة</string>
     <string name="auto_disconnect_bt_label">قطع الاتصال التلقائي عبر البلوتوث</string>
     <string name="select_bt_disconnect_device">حدد جهاز البلوتوث لمراقبته</string>
-    <string name="native_poke_bt_label">الجهاز المراد إيقاظه لـ Android Auto اللاسلكي</string>
-    <string name="native_poke_bt_help">في الوضع اللاسلكي Native Android Auto، توقظ هذه الوحدة Android Auto على الهاتف. تتصل لحظة بملف تعريف المكالمات بدون يدين عبر Bluetooth في الهاتف، ثم يبدأ الهاتف إعداده اللاسلكي. اختر هاتفك هنا. تعرض القائمة الهواتف فقط. إذا لم تختر شيئًا، يقرر الصف التالي هل تُوقَظ كل الأجهزة المقترنة.</string>
-    <string name="select_bt_poke_device">حدد جهاز البلوتوث المراد إيقاظه</string>
-    <string name="native_poke_all_paired_label">إيقاظ جميع الأجهزة المقترنة</string>
-    <string name="native_poke_all_paired_description">في حال عدم تحديد جهاز أعلاه، يتصل لفترة وجيزة بكل جهاز مقترن لبدء Android Auto. أوقف هذا الخيار كي لا يُوقَظ أي جهاز حتى تختار جهازًا.</string>
-    <string name="native_poke_all_paired_summary">عند عدم اختيار جهاز، يوقظ كل الأجهزة المقترنة.</string>
+    <string name="native_phones_label">هواتف Android Auto اللاسلكي</string>
+    <string name="native_phones_help">في وضع Native Android Auto، تُوقظ هذه الوحدة Android Auto على الهاتف عبر ملف Bluetooth للاتصال بدون استخدام اليدين في الهاتف. رتّب هواتفك بالترتيب الذي تريد تجربته. الهاتف الأول هو الهاتف المفضل. يليه الهاتف الذي اتصل سابقًا، ثم كل هاتف مقترن آخر. تحدد القائمة أيضًا أي هاتف يتصل أولًا. ما دام هاتف أعلى في القائمة متصلًا عبر Bluetooth، ينتظر الهاتف الأدنى أو غير المدرج حتى 20 ثانية.</string>
+    <string name="native_phones_all">يتم إيقاظ كل هاتف مقترن، بدءًا بالأحدث</string>
+    <string name="native_phones_edit">تعديل الهواتف</string>
+    <string name="native_phones_empty_message">لا يوجد أي هاتف في القائمة. يتم إيقاظ كل هاتف مقترن، بدءًا بالأحدث.</string>
+    <string name="native_phones_only_label">هذه الهواتف فقط</string>
+    <string name="native_phones_only_summary">إيقاظ الهواتف المدرجة أعلاه واختيارها فقط.</string>
+    <string name="native_phones_only_help">عند التفعيل، توقظ الوحدة تلقائيًا الهواتف الموجودة في القائمة أعلاه فقط. أما الهاتف الذي تختاره يدويًا فيظل يُوقَظ. إذا كانت القائمة فارغة، فلا تأثير لهذا المفتاح.</string>
     <string name="auto_disconnect_bt_delay_label">الانتظار قبل قطع الاتصال</string>
     <string name="auto_disconnect_bt_delay_help">يحدد المدة التي ينتظرها التطبيق بعد اختفاء Bluetooth لجهاز مراقَب قبل إنهاء الجلسة. إذا عاد الجهاز خلال هذه المدة، تستمر الجلسة. اضبط بضع ثوانٍ إذا انقطع الاتصال لحظة أثناء إعادة اتصال ملفات التعريف. القيمة 0 تنهي الجلسة فورًا. الحد الأقصى 3600 ثانية.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d ث</string>
@@ -1473,16 +1489,16 @@
     <string name="pref_enable_floating_button_help">عرض زر عائم فوق المشغل الأصلي والتطبيقات الأخرى للعودة سريعًا إلى Open Headunit.</string>
     <string name="pref_floating_button_connection_status_title">مؤشر حالة الاتصال</string>
     <string name="pref_floating_button_connection_status_summary">يُخفِت الزر أثناء اتصال هاتف.</string>
-    <string name="pref_floating_button_connection_status_help">يستخدم الشفافية عند عدم الاتصال حين لا يكون هاتف متصلاً، ويتلاشى إلى شفافية الزر العائم أثناء اتصال هاتف. عند 0% يكون الزر مخفيًا ويمرر اللمسات.</string>
+    <string name="pref_floating_button_connection_status_help" formatted="false">يستخدم الشفافية عند عدم الاتصال حين لا يكون هاتف متصلاً، ويتلاشى إلى شفافية الزر العائم أثناء اتصال هاتف. عند 0% يكون الزر مخفيًا ويمرر اللمسات.</string>
     <string name="pref_floating_button_size_title">حجم الزر العائم</string>
     <string name="pref_floating_button_size_help">حجم الزر العائم، من 32 إلى 120 dp. الزر الأكبر أسهل في الضغط أثناء القيادة.</string>
     <string name="pref_floating_button_opacity_title">شفافية الزر العائم</string>
     <string name="pref_floating_button_opacity_help">مدى وضوح الزر العائم، من 10% إلى 100%. عند تشغيل مؤشر حالة الاتصال، تسري هذه القيمة فقط أثناء اتصال هاتف.</string>
     <string name="pref_floating_button_disconnected_opacity_title">الشفافية عند عدم الاتصال</string>
-    <string name="pref_floating_button_disconnected_opacity_help">مدى وضوح الزر العائم عندما لا يكون هناك هاتف متصل. عند 0% يكون الزر مخفيًا وتمر اللمسات إلى الشاشة تحته.</string>
+    <string name="pref_floating_button_disconnected_opacity_help" formatted="false">مدى وضوح الزر العائم عندما لا يكون هناك هاتف متصل. عند 0% يكون الزر مخفيًا وتمر اللمسات إلى الشاشة تحته.</string>
     <string name="pref_floating_button_x_title">الموضع الأفقي (X)</string>
     <string name="pref_floating_button_y_title">الموضع الرأسي (Y)</string>
-    <string name="pref_floating_button_position_help">مكان الزر العائم على الشاشة. بالنسبة إلى X، 0% هو الحافة اليسرى و100% هو الحافة اليمنى. بالنسبة إلى Y، 0% هو الحافة العلوية و100% هو الحافة السفلية. يبقى الزر دائمًا كاملًا على الشاشة.</string>
+    <string name="pref_floating_button_position_help" formatted="false">مكان الزر العائم على الشاشة. بالنسبة إلى X، 0% هو الحافة اليسرى و100% هو الحافة اليمنى. بالنسبة إلى Y، 0% هو الحافة العلوية و100% هو الحافة السفلية. يبقى الزر دائمًا كاملًا على الشاشة.</string>
     <string name="pref_aa_exit_action_title">إجراء الخروج من Android Auto</string>
     <string name="pref_aa_exit_action_summary">الإجراء عند النقر على خروج داخل قائمة تطبيقات Android Auto.</string>
     <string name="pref_aa_exit_action_help">يحدد ما يحدث عند لمس «خروج» في Android Auto. «العودة إلى المشغل الأصلي» يعرض الشاشة الرئيسية للوحدة نفسها. «العودة إلى الصفحة الرئيسية للتطبيق» يعرض الشاشة الرئيسية لهذا التطبيق. مع هذين الخيارين يبقى الهاتف متصلًا. «قطع الاتصال» ينهي الجلسة. عندما يكون هذا التطبيق مشغّل السيارة، يعمل «العودة إلى المشغل الأصلي» مثل «العودة إلى الصفحة الرئيسية للتطبيق».</string>
@@ -1706,6 +1722,15 @@
     <string name="onb_launcher_reopen_note">لا ينطبق خيار \"إعادة الفتح عند إعادة الاتصال\" عندما يكون Open Headunit تطبيق الصفحة الرئيسية، لأن الوحدة تعود إليه أصلًا. يعمل مجددًا إذا أوقفت مشغل السيارة.</string>
     <string name="onb_summary_launcher_home">المشغل: Open Headunit هو تطبيق الصفحة الرئيسية</string>
     <string name="onb_summary_launcher_registered">المشغل: مسجل كتطبيق الصفحة الرئيسية</string>
+    <string name="dpi_pane_map_and_media">الخريطة والوسائط</string>
+    <string name="dpi_pane_one_app">تطبيق واحد</string>
+    <string name="dpi_pane_compact">مضغوط</string>
+    <string name="dpi_pane_map_over_media">الخريطة فوق الوسائط</string>
+    <string name="dpi_layout_step_title">1. التخطيط</string>
+    <string name="dpi_size_step_title">2. حجم النص والرموز</string>
+    <string name="dpi_expected_format">المتوقع: %1$s</string>
+    <string name="dpi_edge_note">كبير وتلقائي يقعان على حدّ التخطيط. إذا عرض هاتفك تخطيطًا آخر هناك، فاختر متوسط.</string>
+    <string name="dpi_row_named_format">%1$s، %2$s</string>
     <string name="home_pages_hint_title">المس مع الاستمرار مكانًا فارغًا</string>
     <string name="home_pages_hint_body">بهذه الطريقة تضيف صفحة لأدواتك، أو تزيل واحدة.</string>
     <string name="home_pages_hint_got_it">حسنًا</string>
@@ -1875,4 +1900,17 @@
     <string name="usb_wireless_dongle_help">فعّل هذا الخيار إذا كنت تتصل عبر محول USB لاسلكي مثل AAWireless أو Carlinkit. لا يستطيع Open Headunit التمييز بين الدونجل والكابل، لذا يغيّر هذا الخيار تسميات الشاشة الرئيسية من سلكي إلى لاسلكي.</string>
     <string name="home_subtitle_usb_dongle">لاسلكياً</string>
     <string name="home_action_connect_wireless_dongle">الاتصال لاسلكياً</string>
+    <string name="home_wifi_not_connected">شبكة WiFi غير متصلة</string>
+    <string name="home_wifi_off">WiFi مغلق</string>
+    <string name="home_wifi_connected_unnamed">WiFi متصل</string>
+    <string name="home_wifi_scanning">جارٍ البحث…</string>
+    <string name="home_wifi_band_24">2.4 غيغاهرتز</string>
+    <string name="home_wifi_band_5">5 غيغاهرتز</string>
+    <string name="home_wifi_band_6">6 غيغاهرتز</string>
+    <string name="home_wifi_signal">%1$d%%</string>
+    <string name="home_wifi_status_description">WiFi: %1$s</string>
+    <string name="home_hotspot_waiting">بانتظار نقطة اتصال الهاتف…</string>
+    <string name="home_hotspot_not_found">لا توجد شبكة WiFi متصلة. هل نقطة اتصال الهاتف مفعّلة؟</string>
+    <string name="home_wifi_hotspot_hint">هل نقطة اتصال الهاتف مفعّلة؟</string>
+    <string name="home_wifi_off_hint">شغّله للاتصال</string>
 </resources>

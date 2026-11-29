@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
+import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctServiceObserver
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -44,6 +46,7 @@ import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelaySession
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.esp32.Esp32RelayStore
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.CredentialField
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaWakeDamagePolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtProbe
 import com.andrerinas.openheadunit.input.MediaKeyRoutingPolicy
@@ -56,6 +59,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.P2pIdentityRotationPol
 import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeCredentialsPreflightPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
 import com.andrerinas.openheadunit.aap.NativeTransport
 import com.andrerinas.openheadunit.connection.wifi.FiveGhzChannelPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pBandPreference
@@ -84,6 +88,7 @@ import com.andrerinas.openheadunit.utils.LogExporter
 import com.andrerinas.openheadunit.utils.SettingsBackupManager
 import com.andrerinas.openheadunit.utils.SettingsRestoreHandler
 import com.andrerinas.openheadunit.utils.ToastUtils
+import com.andrerinas.openheadunit.utils.NavigationShareControl
 import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.utils.DialogUtils
 import com.andrerinas.openheadunit.utils.ProjectionSetupQrDialog
@@ -103,6 +108,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WirelessRearmPolicy
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -140,7 +146,10 @@ class SettingsFragment : Fragment() {
         // is picked, and on a device that will not let an app read its hotspot configuration the
         // manual name is the only way to finish setting the route up.
         "wifiConnectionMode",
-        "nativeApTransport", "hotspotBand",
+        // Headunit Server (Auto) only. Which network the two share is the one thing a user on the
+        // phone's hotspot has to say for the unit to wait for it, and it decides nothing else.
+        "headunitServerNetwork", "headunitServerAutoWifiScan",
+        "nativeApTransport", "useSystemHotspot", "hotspotBand",
         // The WiFi Direct band, for the same reason as the hotspot one beside it: it is the first
         // thing to try when a wireless session connects and shows no picture, and a user sent to
         // Advanced to find it is a user who never finds it.
@@ -152,7 +161,7 @@ class SettingsFragment : Fragment() {
         // "What is my head unit's WiFi password" is an everyday question, not an Advanced one.
         "wifiDirectLastNetwork", "wifiDirectGroupIdentity",
         // Which phone Native AA wakes: the first thing to set when two phones share the car.
-        "nativePokeBt", "nativePokeAllPaired",
+        "nativePhones", "nativeOnlyListedPhones",
         // Which Bluetooth the phone pairs with, and the ESP32 relay page it leads to once chosen.
         "bluetoothLink", "Esp32Relay",
         "hotspotInterfaceOverride",
@@ -182,6 +191,7 @@ class SettingsFragment : Fragment() {
     private var pendingEsp32RelayEnabled: Boolean? = null
     private var pendingUseGps by pending::useGps
     private var pendingShowNavigationNotifications by pending::showNavigationNotifications
+    private var pendingNavigationUpdateSharePackages by pending::navigationUpdateSharePackages
     private var pendingSyncMediaSessionAaMetadata by pending::syncMediaSessionAaMetadata
     private var pendingAutoResumePlaybackOnReconnect by pending::autoResumePlaybackOnReconnect
     private var pendingResolution by pending::resolution
@@ -195,6 +205,7 @@ class SettingsFragment : Fragment() {
     private var pendingForceSoftware by pending::forceSoftware
     private var pendingSoftwareVideoDecoder by pending::softwareVideoDecoder
     private var pendingVideoCodec by pending::videoCodec
+    private var pendingGalCompatibilityMode by pending::galCompatibilityMode
     private var pendingFpsLimit by pending::fpsLimit
     private var pendingBluetoothAddress by pending::bluetoothAddress
     private var pendingBluetoothAnnounceSkip by pending::bluetoothAnnounceSkip
@@ -228,10 +239,14 @@ class SettingsFragment : Fragment() {
     private var pendingWifiConnectionMode by pending::wifiConnectionMode
     private var pendingHelperConnectionStrategy by pending::helperConnectionStrategy
     private var pendingAutoEnableHotspot by pending::autoEnableHotspot
+    private var pendingUseSystemHotspot by pending::useSystemHotspot
+    private var pendingHeadunitServerNetwork by pending::headunitServerNetwork
+    private var pendingHeadunitServerAutoWifiScan by pending::headunitServerAutoWifiScan
     private var pendingWaitForWifi by pending::waitForWifi
     private var pendingWaitForWifiTimeout by pending::waitForWifiTimeout
     private var pendingBluetoothManagerServiceName by pending::bluetoothManagerServiceName
     private var pendingNativeAaIgnoreExternalBt by pending::nativeAaIgnoreExternalBt
+    private var pendingNativeAaEnableBluetooth by pending::nativeAaEnableBluetooth
     private var pendingExternalBtZbtTransport by pending::externalBtZbtTransport
     private var pendingExternalBtBlinkTransport by pending::externalBtBlinkTransport
     private var pendingExternalBtZjSocketTransport by pending::externalBtZjSocketTransport
@@ -245,9 +260,8 @@ class SettingsFragment : Fragment() {
     private var pendingNativeApTransport by pending::nativeApTransport
     private var pendingNativeDriverSelectionMode by pending::nativeDriverSelectionMode
     private var pendingNativeDriverSelectionTimeout by pending::nativeDriverSelectionTimeout
-    private var pendingNativePreferredDeviceMac by pending::nativePreferredDeviceMac
-    private var pendingNativePokeBtMacs by pending::nativePokeBtMacs
-    private var pendingNativePokeAllPaired by pending::nativePokeAllPaired
+    private var pendingNativePhonesList by pending::nativePhonesList
+    private var pendingNativeOnlyListedPhones by pending::nativeOnlyListedPhones
     private var pendingWifiDirectBand by pending::wifiDirectBand
     private var pendingWifiDirectStableIdentity by pending::wifiDirectStableIdentity
     // The pair and its provenance move together; null on the second means neither was edited,
@@ -277,6 +291,8 @@ class SettingsFragment : Fragment() {
     private var pendingKillOnDisconnect by pending::killOnDisconnect
     private var pendingAutoKillOemApps by pending::autoKillOemApps
     private var pendingRaiseProjectionDuringCall by pending::raiseProjectionDuringCall
+    private var pendingShowOverLockScreen by pending::showOverLockScreen
+    private var pendingNightOverlayWhileLocked by pending::nightOverlayWhileLocked
 
     // Custom Insets
     private var pendingInsetLeft by pending::insetLeft
@@ -293,30 +309,23 @@ class SettingsFragment : Fragment() {
     private var pendingHideBatteryLevel by pending::hideBatteryLevel
     private var pendingHidePhoneSignal by pending::hidePhoneSignal
     private var pendingHideClock by pending::hideClock
+    private var pendingHideExitButton by pending::hideExitButton
 
     private var requiresRestart = false
     private var requiresServiceRestart = false
     private var hasChanges = false
     private var pendingStorageAction: (() -> Unit)? = null
 
-    // The preferred-phone row lists paired devices, which needs BLUETOOTH_CONNECT on API 31+.
-    private val preferredDevicePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+    // The Phones list reads the paired devices, so it needs BLUETOOTH_CONNECT on API 31+.
+    private val wakeDevicePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         if (isGranted) {
             updateSettingsList()
-            showPreferredDevicePicker()
-        } else {
-            ToastUtils.showToast(requireContext(), R.string.bt_permission_denied, Toast.LENGTH_LONG, force = true)
-        }
-    }
-
-    // The wake list also lists paired devices, so it needs the same permission.
-    private val wakeDevicePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-        if (isGranted) showWakeDevicePicker()
-        else ToastUtils.showToast(requireContext(), R.string.bt_permission_denied, Toast.LENGTH_LONG, force = true)
+            showPhonesEditor()
+        } else ToastUtils.showToast(requireContext(), R.string.bt_permission_denied, Toast.LENGTH_LONG, force = true)
     }
 
     private val wakeBluetoothEnableLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == android.app.Activity.RESULT_OK) showWakeDevicePicker()
+        if (result.resultCode == android.app.Activity.RESULT_OK) showPhonesEditor()
     }
 
     private val bluetoothPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -526,44 +535,40 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    /** The phone Native AA prefers when several are paired. Needs BLUETOOTH_CONNECT on API 31+. */
-    @android.annotation.SuppressLint("MissingPermission")
-    private fun showPreferredDevicePicker() {
-        val currentPrefMac = pendingNativePreferredDeviceMac.orEmpty()
-        val bonded = BluetoothHelper.pairedDevicesOrEmpty(requireContext())
-        // Only a phone can be the preferred phone: a watch chosen here used to
-        // count as one everywhere. A stored non-phone is cleared with None.
-        val likelyPhones = bonded.filter {
-            BluetoothHelper.isLikelyPhone(it, preferredMac = currentPrefMac)
-        }
-
-        val options = mutableListOf<Pair<String, String>>()
-        options.add("" to getString(R.string.driver_none))
-        for (dev in likelyPhones) {
-            val name = dev.name ?: "Unknown"
-            options.add(dev.address to "$name (${dev.address})")
-        }
-        val labels = options.map { it.second }.toTypedArray()
-        val selectedIdx = options.indexOfFirst { it.first.equals(currentPrefMac, ignoreCase = true) }.coerceAtLeast(0)
-
-        MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
-            .setTitle(R.string.native_driver_preferred_device)
-            .setSingleChoiceItems(labels, selectedIdx) { dialog, which ->
-                dialog.dismiss()
-                pendingNativePreferredDeviceMac = options[which].first
-                checkChanges()
-                updateSettingsList()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+    /** A listed phone by name when it is paired, else by address, so a phone that was unpaired can still be removed. */
+    private fun phoneLabel(mac: String): String {
+        val dev = BluetoothHelper.pairedDevicesOrEmpty(requireContext()).firstOrNull { it.address.equals(mac, ignoreCase = true) }
+        return dev?.let { BluetoothDevicePicker.labelFor(it) } ?: mac
     }
 
-    /** The Native AA wake list. Only a phone can answer the wake, so the list offers phones. */
-    private fun showWakeDevicePicker() {
+    /** The ordered Phones list: a tap moves a phone to the front, "Edit phones" adds or removes. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun showPhonesEditor() {
         if (!BluetoothHelper.canReadPairedDevices(requireContext())) {
             wakeDevicePermissionLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
             return
         }
+        val phones = pendingNativePhonesList ?: settings.nativePhonesList
+        val builder = MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+            .setTitle(R.string.native_phones_label)
+            .setPositiveButton(R.string.native_phones_edit) { _, _ -> showPhonesPicker() }
+            .setNegativeButton(android.R.string.ok, null)
+        if (phones.isEmpty()) {
+            builder.setMessage(R.string.native_phones_empty_message)
+        } else {
+            val labels = phones.mapIndexed { i, mac -> "${i + 1}. ${phoneLabel(mac)}" }.toTypedArray()
+            builder.setItems(labels) { _, which ->
+                pendingNativePhonesList = WakePlanPolicy.movedToFront(phones, phones[which])
+                checkChanges()
+                updateSettingsList()
+                showPhonesEditor()
+            }
+        }
+        builder.show()
+    }
+
+    /** Picks which paired phones are listed. Only a phone can answer the wake, so the list offers phones. */
+    private fun showPhonesPicker() {
         val adapter = BluetoothHelper.getBluetoothAdapter(requireContext())
         if (adapter == null || !adapter.isEnabled) {
             if (adapter == null && BluetoothDevicePicker.showManufacturerDevices(requireContext())) return
@@ -575,15 +580,16 @@ class SettingsFragment : Fragment() {
             wakeBluetoothEnableLauncher.launch(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE))
             return
         }
-        val selected = pendingNativePokeBtMacs ?: settings.nativePokeBtMacs
-        BluetoothDevicePicker.show(requireContext(), R.string.select_bt_poke_device, selected, { device ->
+        val phones = pendingNativePhonesList ?: settings.nativePhonesList
+        BluetoothDevicePicker.show(requireContext(), R.string.native_phones_label, phones.toSet(), { device ->
             BluetoothHelper.isLikelyPhone(
-                device, settings.nativePreferredDeviceMac, settings.lastConnectedNativeMac, requireContext()
+                device, settings.nativePhonesList, settings.nativeProvenPhones, requireContext()
             )
         }) { chosen ->
-            pendingNativePokeBtMacs = chosen
+            pendingNativePhonesList = WakePlanPolicy.edited(phones, chosen)
             checkChanges()
             updateSettingsList()
+            showPhonesEditor()
         }
     }
 
@@ -625,6 +631,7 @@ class SettingsFragment : Fragment() {
 
         pendingUseGps?.let { if (it != settings.useGpsForNavigation) settings.useGpsForNavigation = it }
         pendingShowNavigationNotifications?.let { if (it != settings.showNavigationNotifications) settings.showNavigationNotifications = it }
+        pendingNavigationUpdateSharePackages?.let { if (it != settings.navigationUpdateSharePackages) settings.navigationUpdateSharePackages = it }
         pendingSyncMediaSessionAaMetadata?.let { if (it != settings.syncMediaSessionWithAaMetadata) settings.syncMediaSessionWithAaMetadata = it }
         pendingAutoResumePlaybackOnReconnect?.let { if (it != settings.autoResumePlaybackOnReconnect) settings.autoResumePlaybackOnReconnect = it }
         // The way back from a link the app measured as too slow: it lowered the profile after three
@@ -646,6 +653,7 @@ class SettingsFragment : Fragment() {
         pendingForceSoftware?.let { if (it != settings.forceSoftwareDecoding) settings.forceSoftwareDecoding = it }
         pendingSoftwareVideoDecoder?.let { if (it != settings.softwareVideoDecoder) settings.softwareVideoDecoder = it }
         pendingVideoCodec?.let { if (it != settings.videoCodec) settings.videoCodec = it }
+        pendingGalCompatibilityMode?.let { if (it != settings.galCompatibilityMode) settings.galCompatibilityMode = it }
         pendingFpsLimit?.let { if (it != settings.fpsLimit) settings.fpsLimit = it }
         pendingBluetoothAddress?.let { if (it != settings.bluetoothAddress) settings.bluetoothAddress = it }
         pendingBluetoothAnnounceSkip?.let {
@@ -704,7 +712,14 @@ class SettingsFragment : Fragment() {
         pendingKillOnDisconnect?.let { if (it != settings.rawKillOnDisconnect) settings.rawKillOnDisconnect = it }
         pendingAutoKillOemApps?.let { if (it != settings.autoKillOemApps) settings.autoKillOemApps = it }
         pendingRaiseProjectionDuringCall?.let { if (it != settings.raiseProjectionDuringCall) settings.raiseProjectionDuringCall = it }
+        pendingShowOverLockScreen?.let { if (it != settings.showOverLockScreen) settings.showOverLockScreen = it }
+        pendingNightOverlayWhileLocked?.let { if (it != settings.nightOverlayWhileLocked) settings.nightOverlayWhileLocked = it }
         pendingAutoEnableHotspot?.let { if (it != settings.autoEnableHotspot) settings.autoEnableHotspot = it }
+        // Read by every discovery sweep and by the home, so neither needs a restart. Written even
+        // when unchanged: a unit that never chose reads its choice off "Auto-Enable Hotspot", and
+        // turning that off must not move it to another network behind the user's back.
+        pendingHeadunitServerNetwork?.let { settings.headunitServerNetwork = it }
+        pendingHeadunitServerAutoWifiScan?.let { if (it != settings.headunitServerAutoWifiScan) settings.headunitServerAutoWifiScan = it }
         pendingAutoRestartWifi?.let { if (it != settings.autoRestartWifiWhenP2pStuck) settings.autoRestartWifiWhenP2pStuck = it }
         pendingUseLibusb?.let { if (it != settings.useLibusb) settings.useLibusb = it }
         pendingExperimentalAsyncUsbReads?.let {
@@ -728,16 +743,17 @@ class SettingsFragment : Fragment() {
         pendingWaitForWifiTimeout?.let { if (it != settings.waitForWifiTimeout) settings.waitForWifiTimeout = it }
         pendingBluetoothManagerServiceName?.let { if (it != settings.bluetoothManagerServiceName) settings.bluetoothManagerServiceName = it }
         pendingNativeAaIgnoreExternalBt?.let { if (it != settings.nativeAaIgnoreExternalBt) settings.nativeAaIgnoreExternalBt = it }
+        pendingNativeAaEnableBluetooth?.let { if (it != settings.nativeAaEnableBluetooth) settings.nativeAaEnableBluetooth = it }
         pendingExternalBtZbtTransport?.let { if (it != settings.externalBtZbtTransport) settings.externalBtZbtTransport = it }
         pendingExternalBtBlinkTransport?.let { if (it != settings.externalBtBlinkTransport) settings.externalBtBlinkTransport = it }
         pendingExternalBtZjSocketTransport?.let { if (it != settings.externalBtZjSocketTransport) settings.externalBtZjSocketTransport = it }
         applyPendingEsp32Relay()
         pendingNativeApTransport?.let { if (it != settings.nativeApStrategy) settings.nativeApStrategy = it }
+        pendingUseSystemHotspot?.let { if (it != settings.useSystemHotspot) settings.useSystemHotspot = it }
         pendingNativeDriverSelectionMode?.let { if (it != settings.nativeDriverSelectionMode) settings.nativeDriverSelectionMode = it }
         pendingNativeDriverSelectionTimeout?.let { if (it != settings.nativeDriverSelectionTimeoutSec) settings.nativeDriverSelectionTimeoutSec = it }
-        pendingNativePreferredDeviceMac?.let { if (it != settings.nativePreferredDeviceMac) settings.nativePreferredDeviceMac = it }
-        pendingNativePokeBtMacs?.let { if (it != settings.nativePokeBtMacs) settings.nativePokeBtMacs = it }
-        pendingNativePokeAllPaired?.let { if (it != settings.nativePokeAllPairedDevices) settings.nativePokeAllPairedDevices = it }
+        pendingNativePhonesList?.let { if (it != settings.nativePhonesList) settings.nativePhonesList = it }
+        pendingNativeOnlyListedPhones?.let { if (it != settings.nativeOnlyListedPhones) settings.nativeOnlyListedPhones = it }
         pendingWifiDirectBand?.let { if (it != settings.wifiDirectBand) settings.wifiDirectBand = it }
         pendingWifiDirectStableIdentity?.let { if (it != settings.wifiDirectStableIdentity) settings.wifiDirectStableIdentity = it }
         // The pair is written whole, null included, so a Reset really does hand the choice back.
@@ -760,6 +776,7 @@ class SettingsFragment : Fragment() {
         pendingHidePhoneSignal?.let { if (it != settings.hidePhoneSignal) settings.hidePhoneSignal = it }
         pendingHideBatteryLevel?.let { if (it != settings.hideBatteryLevel) settings.hideBatteryLevel = it }
         pendingHideClock?.let { if (it != settings.hideClock) settings.hideClock = it }
+        pendingHideExitButton?.let { if (it != settings.hideExitButton) settings.hideExitButton = it }
 
         settings.commit()
         AppLog.init(settings, requireContext().applicationContext)
@@ -822,6 +839,7 @@ class SettingsFragment : Fragment() {
         requiresRestart = pendingResolution != settings.resolutionId ||
                           pendingVideoFitMode != settings.videoFitMode ||
                           pendingVideoCodec != settings.videoCodec ||
+                          pendingGalCompatibilityMode != settings.galCompatibilityMode ||
                           pendingFpsLimit != settings.fpsLimit ||
                           pendingDpi != settings.dpiPixelDensity ||
                           pendingPixelAspectRatioE4 != settings.pixelAspectRatioE4 ||
@@ -853,6 +871,7 @@ class SettingsFragment : Fragment() {
         requiresServiceRestart = pendingResolution != settings.resolutionId ||
                           pendingVideoFitMode != settings.videoFitMode ||
                           pendingVideoCodec != settings.videoCodec ||
+                          pendingGalCompatibilityMode != settings.galCompatibilityMode ||
                           pendingFpsLimit != settings.fpsLimit ||
                           pendingDpi != settings.dpiPixelDensity ||
                           pendingPixelAspectRatioE4 != settings.pixelAspectRatioE4 ||
@@ -1152,15 +1171,39 @@ class SettingsFragment : Fragment() {
                 }
             ))
 
+            // Right under the transport it belongs to. Hidden below API 26, where no local hotspot exists.
+            if (LocalHotspotPolicy.showsUseSystemRow(
+                    Build.VERSION.SDK_INT, pendingWifiConnectionMode ?: settings.wifiConnectionMode, pendingNativeTransport()
+                )
+            ) {
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "useSystemHotspot",
+                    nameResId = R.string.use_system_hotspot,
+                    descriptionResId = R.string.use_system_hotspot_summary,
+                    helpResId = R.string.use_system_hotspot_help,
+                    isChecked = pendingUseSystemHotspot ?: false,
+                    onCheckedChanged = { isChecked ->
+                        pendingUseSystemHotspot = isChecked
+                        checkChanges()
+                        updateSettingsList()
+                        // The system hotspot needs the manual rows on most units, the local one needs none.
+                        runCredentialsPreflight()
+                    }
+                ))
+            }
+
             if (pendingNativeTransport() == NativeTransport.HOTSPOT) {
+                // Rows that do nothing on the local hotspot. Hidden, never cleared: the stored
+                // values stay for the day the system hotspot is used again.
+                val hiddenRows = LocalHotspotPolicy.hiddenNativeRows(pendingHotspotSource())
                 // This route reads autoEnableHotspot in two places - SoftApCredentialsProvider
                 // switches the access point on when none is found, and UserExitHotspotPolicy
                 // decides from it whether a user exit takes the network down - so the toggle
                 // belongs here. It used to render only on mode 1 and mode 2 strategy 4, which left
                 // the setting governing this route unreachable from the screen that selects it.
-                addHotspotToggle(items)
-                addHotspotBandSetting(items)
-                if (pendingHotspotBandPreference() != HotspotBandPreference.FORCE_2_4GHZ) {
+                if ("autoEnableHotspot" !in hiddenRows) addHotspotToggle(items)
+                if ("hotspotBand" !in hiddenRows) addHotspotBandSetting(items)
+                if ("fiveGhzChannel" !in hiddenRows && pendingHotspotBandPreference() != HotspotBandPreference.FORCE_2_4GHZ) {
                     addFiveGhzChannelSetting(items)
                 }
 
@@ -1172,7 +1215,7 @@ class SettingsFragment : Fragment() {
                 // seeds the same string: the condition needs the pair, and a search on either
                 // title alone reaches one of them.
                 val manualSsid = pendingHotspotSsid.orEmpty()
-                items.add(SettingItem.SettingEntry(
+                if ("hotspotSsidOverride" !in hiddenRows) items.add(SettingItem.SettingEntry(
                     stableId = "hotspotSsidOverride",
                     nameResId = R.string.hotspot_ssid_override,
                     helpResId = R.string.hotspot_ssid_override_help,
@@ -1194,7 +1237,7 @@ class SettingsFragment : Fragment() {
                 ))
 
                 val manualPassword = pendingHotspotPassword.orEmpty()
-                items.add(SettingItem.SettingEntry(
+                if ("hotspotPasswordOverride" !in hiddenRows) items.add(SettingItem.SettingEntry(
                     stableId = "hotspotPasswordOverride",
                     nameResId = R.string.hotspot_password_override,
                     helpResId = R.string.hotspot_password_override_help,
@@ -1216,7 +1259,7 @@ class SettingsFragment : Fragment() {
                 ))
 
                 val manualInterface = pendingHotspotInterface.orEmpty()
-                items.add(SettingItem.SettingEntry(
+                if ("hotspotInterfaceOverride" !in hiddenRows) items.add(SettingItem.SettingEntry(
                     stableId = "hotspotInterfaceOverride",
                     nameResId = R.string.hotspot_interface_override,
                     helpResId = R.string.hotspot_interface_override_help,
@@ -1240,7 +1283,7 @@ class SettingsFragment : Fragment() {
                 // reads the network and our TCP endpoint straight off the screen. Only on this
                 // transport, and only from here, because the QR is worth showing exactly where the
                 // network it names is configured.
-                items.add(SettingItem.SettingEntry(
+                if ("projectionSetupQr" !in hiddenRows) items.add(SettingItem.SettingEntry(
                     stableId = "projectionSetupQr",
                     nameResId = R.string.native_aa_setup_qr_title,
                     helpResId = R.string.native_aa_setup_qr_help,
@@ -1338,9 +1381,42 @@ class SettingsFragment : Fragment() {
                 }
             ))
 
-            // Mode 1 (Auto Server) can also use the auto-hotspot feature
             if (pendingWifiConnectionMode == WifiLauncherMode.AUTO) {
-                addHotspotToggle(items)
+                // Which network the phone and this unit share. Only the phone's hotspot changes
+                // anything: the unit has to join it before there is anyone to find.
+                val networks = listOf(HeadunitServerNetwork.PHONE_HOTSPOT, HeadunitServerNetwork.UNIT_HOTSPOT, HeadunitServerNetwork.SHARED)
+                val network = pendingHeadunitServerNetwork ?: settings.headunitServerNetwork
+                items.add(SettingItem.SegmentedButtonSettingEntry(
+                    stableId = "headunitServerNetwork",
+                    nameResId = R.string.headunit_server_network_label,
+                    helpResId = R.string.headunit_server_network_help,
+                    options = networks.map { getString(headunitServerNetworkLabel(it)) },
+                    selectedIndex = networks.indexOf(network),
+                    onOptionSelected = { index ->
+                        pendingHeadunitServerNetwork = networks[index]
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                ))
+                when (network) {
+                    HeadunitServerNetwork.PHONE_HOTSPOT -> items.add(SettingItem.ToggleSettingEntry(
+                        stableId = "headunitServerAutoWifiScan",
+                        nameResId = R.string.headunit_server_auto_wifi_scan,
+                        descriptionResId = R.string.headunit_server_auto_wifi_scan_summary,
+                        helpResId = R.string.headunit_server_auto_wifi_scan_help,
+                        isChecked = pendingHeadunitServerAutoWifiScan ?: false,
+                        onCheckedChanged = { isChecked ->
+                            pendingHeadunitServerAutoWifiScan = isChecked
+                            checkChanges()
+                            updateSettingsList()
+                        }
+                    ))
+                    // Mode 1 (Auto Server) can also use the auto-hotspot feature. Left as it was,
+                    // value included, under the choice it belongs to: the setting is shared with
+                    // the Helper and Native routes, so hiding it here must not change it there.
+                    HeadunitServerNetwork.UNIT_HOTSPOT -> addHotspotToggle(items)
+                    HeadunitServerNetwork.SHARED -> {}
+                }
             }
         }
 
@@ -1784,6 +1860,21 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // The protocol version the next connection requests; it restarts the service like the codec.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "galCompatibilityMode",
+            nameResId = R.string.gal_compatibility_mode,
+            descriptionResId = R.string.gal_compatibility_mode_summary,
+            helpResId = R.string.gal_compatibility_mode_help,
+            isChecked = pendingGalCompatibilityMode ?: settings.galCompatibilityMode,
+            searchKeywords = "GAL protocol version 1.2 1.6 6.1 compatibility Android Auto",
+            onCheckedChanged = { isChecked ->
+                pendingGalCompatibilityMode = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "forceSoftwareDecoding",
             nameResId = R.string.force_software_decoding,
@@ -2189,9 +2280,9 @@ class SettingsFragment : Fragment() {
             ))
         }
 
-        // Self Mode is the only mode where the phone's call screen and the projection share a
-        // screen, so it is the only mode this can do anything in.
-        if (settings.showsSelf()) {
+        // A call screen shares the display with the projection in Self Mode, and on an FYT unit,
+        // whose own call bar draws over every mode.
+        if (FytCallScreenPolicy.showsSetting(settings.showsSelf(), FytCallScreen.isFytUnit(requireContext()))) {
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "raiseProjectionDuringCall",
                 nameResId = R.string.raise_projection_during_call,
@@ -2200,6 +2291,36 @@ class SettingsFragment : Fragment() {
                 isChecked = pendingRaiseProjectionDuringCall ?: settings.raiseProjectionDuringCall,
                 onCheckedChanged = { isChecked ->
                     pendingRaiseProjectionDuringCall = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
+        }
+
+        // Map and directions over a locked unit; nothing a person at the unit does reaches the phone.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "showOverLockScreen",
+            nameResId = R.string.show_over_lock_screen,
+            descriptionResId = R.string.show_over_lock_screen_summary,
+            helpResId = R.string.show_over_lock_screen_help,
+            isChecked = pendingShowOverLockScreen ?: settings.showOverLockScreen,
+            onCheckedChanged = { isChecked ->
+                pendingShowOverLockScreen = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        // The night overlay in place of the picture: no map, no saved places, no pop-ups.
+        if (pendingShowOverLockScreen ?: settings.showOverLockScreen) {
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "nightOverlayWhileLocked",
+                nameResId = R.string.night_overlay_while_locked,
+                descriptionResId = R.string.night_overlay_while_locked_summary,
+                helpResId = R.string.night_overlay_while_locked_help,
+                isChecked = pendingNightOverlayWhileLocked ?: settings.nightOverlayWhileLocked,
+                onCheckedChanged = { isChecked ->
+                    pendingNightOverlayWhileLocked = isChecked
                     checkChanges()
                     updateSettingsList()
                 }
@@ -2380,6 +2501,27 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Github flavor only, through NavigationShareControl: the copy lives in that flavor's
+        // resources, and the Play Store build keeps the broadcast to the signature permission.
+        if (NavigationShareControl.isAvailable()) {
+            val sharePackages = pendingNavigationUpdateSharePackages ?: settings.navigationUpdateSharePackages
+            items.add(SettingItem.SettingEntry(
+                stableId = "navigationUpdateShareApps",
+                nameResId = NavigationShareControl.rowNameRes,
+                descriptionResId = NavigationShareControl.rowDescriptionRes,
+                helpResId = NavigationShareControl.rowHelpRes,
+                value = NavigationSharePicker.summaryFor(requireContext(), sharePackages),
+                searchKeywords = "navigation broadcast share app status bar dashboard road distance eta turn",
+                onClick = { _ ->
+                    NavigationSharePicker.show(requireContext(), sharePackages) { chosen ->
+                        pendingNavigationUpdateSharePackages = chosen
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                }
+            ))
+        }
+
         // --- Theming Settings ---
         items.add(SettingItem.CategoryHeader("theming", R.string.category_theming))
 
@@ -2460,6 +2602,19 @@ class SettingsFragment : Fragment() {
             isChecked = pendingHideBatteryLevel ?: settings.hideBatteryLevel,
             onCheckedChanged = { isChecked ->
                 pendingHideBatteryLevel = isChecked
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "hideExitButton",
+            nameResId = R.string.hide_exit_button_label,
+            descriptionResId = R.string.hide_exit_button_summary,
+            helpResId = R.string.hide_exit_button_help,
+            isChecked = pendingHideExitButton ?: settings.hideExitButton,
+            onCheckedChanged = { isChecked ->
+                pendingHideExitButton = isChecked
                 checkChanges()
                 updateSettingsList()
             }
@@ -3289,17 +3444,21 @@ class SettingsFragment : Fragment() {
             fit, ow, oh, res.width, res.height, pendingPixelAspectRatioE4 ?: settings.pixelAspectRatioE4
         )
         val d = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.decide(
-            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh
+            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh, settings.dpiAutoLayoutPane
         )
         val (sw, sh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.phoneCanvas(vw, vh, par)
         val cw = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.canvasDp(sw, d.announced)
         val ch = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.canvasDp(sh, d.announced)
-        return when {
-            res.width <= 0 -> if (stored == 0) getString(R.string.auto) else stored.toString()
+        val value = when {
+            res.width <= 0 -> return if (stored == 0) getString(R.string.auto) else stored.toString()
             stored == 0 -> getString(R.string.dpi_row_auto_format, d.announced, cw, ch)
             d.announced != stored -> getString(R.string.dpi_row_clamped_format, stored, d.announced, cw, ch)
             else -> getString(R.string.dpi_row_value_format, stored, cw, ch)
         }
+        val name = com.andrerinas.openheadunit.utils.DisplayLayoutPolicy.nameFor(
+            sw, sh, d.announced, com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.clampDpi(vw, vh, par)
+        ).let { com.andrerinas.openheadunit.view.DpiLayoutPickerView.describe(requireContext(), it) }
+        return if (name == null) value else getString(R.string.dpi_row_named_format, value, name)
     }
 
     private fun realPanelResolution(): Pair<Int, Int> {
@@ -4130,6 +4289,9 @@ class SettingsFragment : Fragment() {
     }
 
     /** The transport the Native AA block is currently showing settings for. */
+    private fun pendingHotspotSource(): LocalHotspotPolicy.Source =
+        LocalHotspotPolicy.source(Build.VERSION.SDK_INT, pendingUseSystemHotspot ?: settings.useSystemHotspot)
+
     private fun pendingNativeTransport(): NativeTransport =
         pendingNativeApTransport ?: NativeStrategy.DEFAULT
 
@@ -4541,50 +4703,29 @@ class SettingsFragment : Fragment() {
                         checkChanges()
                     }
                 ))
-
-                val currentPrefMac = pendingNativePreferredDeviceMac.orEmpty()
-                // Empty without BLUETOOTH_CONNECT: the row then shows the stored address, and
-                // tapping it asks for the permission instead of crashing the screen on open.
-                val bonded = BluetoothHelper.pairedDevicesOrEmpty(requireContext())
-                val prefDeviceName = bonded.firstOrNull { it.address.equals(currentPrefMac, ignoreCase = true) }?.name
-                    ?: if (currentPrefMac.isNotEmpty()) currentPrefMac else getString(R.string.driver_none)
-
-                items.add(SettingItem.SettingEntry(
-                    stableId = "nativePreferredDevice",
-                    nameResId = R.string.native_driver_preferred_device,
-                    helpResId = R.string.native_driver_preferred_device_help,
-                    value = prefDeviceName,
-                    onClick = { _ ->
-                        if (BluetoothHelper.canReadPairedDevices(requireContext())) {
-                            showPreferredDevicePicker()
-                        } else {
-                            preferredDevicePermissionLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
-                        }
-                    }
-                ))
             }
 
-            // Which phone the wake reaches. Beside driver selection, since both choose the phone.
-            val wakeMacs = pendingNativePokeBtMacs ?: settings.nativePokeBtMacs
+            // Which phones the wake reaches, in order. Beside driver selection, since both choose the phone.
+            val phonesList = pendingNativePhonesList ?: settings.nativePhonesList
             items.add(SettingItem.SettingEntry(
-                stableId = "nativePokeBt",
-                nameResId = R.string.native_poke_bt_label,
-                helpResId = R.string.native_poke_bt_help,
-                value = BluetoothDevicePicker.summaryFor(requireContext(), wakeMacs)
-                    ?: getString(R.string.bt_device_not_set),
-                onClick = { _ -> showWakeDevicePicker() }
+                stableId = "nativePhones",
+                nameResId = R.string.native_phones_label,
+                helpResId = R.string.native_phones_help,
+                value = if (phonesList.isEmpty()) getString(R.string.native_phones_all)
+                else phonesList.joinToString { phoneLabel(it) },
+                onClick = { _ -> showPhonesEditor() }
             ))
 
-            // Only asked when nothing is chosen: a chosen device is never widened.
-            if (wakeMacs.isEmpty()) {
+            // Only asked when phones are listed: with an empty list it has nothing to narrow.
+            if (phonesList.isNotEmpty()) {
                 items.add(SettingItem.ToggleSettingEntry(
-                    stableId = "nativePokeAllPaired",
-                    nameResId = R.string.native_poke_all_paired_label,
-                    descriptionResId = R.string.native_poke_all_paired_summary,
-                    helpResId = R.string.native_poke_all_paired_description,
-                    isChecked = pendingNativePokeAllPaired ?: settings.nativePokeAllPairedDevices,
+                    stableId = "nativeOnlyListedPhones",
+                    nameResId = R.string.native_phones_only_label,
+                    descriptionResId = R.string.native_phones_only_summary,
+                    helpResId = R.string.native_phones_only_help,
+                    isChecked = pendingNativeOnlyListedPhones ?: settings.nativeOnlyListedPhones,
                     onCheckedChanged = { isChecked ->
-                        pendingNativePokeAllPaired = isChecked
+                        pendingNativeOnlyListedPhones = isChecked
                         checkChanges()
                     }
                 ))
@@ -4615,6 +4756,21 @@ class SettingsFragment : Fragment() {
                         .show()
                 }
             ))
+
+            if (Build.VERSION.SDK_INT <= 32) {
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "nativeAaEnableBluetooth",
+                    nameResId = R.string.native_aa_enable_bluetooth,
+                    descriptionResId = R.string.native_aa_enable_bluetooth_description,
+                    isChecked = pendingNativeAaEnableBluetooth ?: settings.nativeAaEnableBluetooth,
+                    searchKeywords = "topway ts9 dual bluetooth data service radio enable startup",
+                    onCheckedChanged = { isChecked ->
+                        pendingNativeAaEnableBluetooth = isChecked
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                ))
+            }
 
             // An action, not a switch: the wake's cost is a property of this unit's own Bluetooth
             // stack, which is measured rather than asked. What a user can do is ask for the
@@ -4901,6 +5057,12 @@ class SettingsFragment : Fragment() {
     }
 
 
+    private fun headunitServerNetworkLabel(network: HeadunitServerNetwork): Int = when (network) {
+        HeadunitServerNetwork.PHONE_HOTSPOT -> R.string.headunit_server_network_phone
+        HeadunitServerNetwork.UNIT_HOTSPOT -> R.string.headunit_server_network_unit
+        HeadunitServerNetwork.SHARED -> R.string.headunit_server_network_shared
+    }
+
     private fun getAutoConnectSummary(): String {
         val order = settings.autoConnectPriorityOrder
         val enabledNames = order.mapNotNull { id ->
@@ -5137,6 +5299,7 @@ class SettingsFragment : Fragment() {
         // than returning null, before any isAdded check inside could help.
         val owner = view?.let { viewLifecycleOwner } ?: return
         val transport = pendingNativeTransport()
+        val localHotspot = pendingHotspotSource() == LocalHotspotPolicy.Source.LOCAL_ONLY
         // One probe at a time. The transport control fires this on every change, and each run costs
         // up to ~1.5 s waiting on requestDeviceInfo plus an `ip link` subprocess — so toggling back
         // and forth would otherwise stack coroutines and show a dialog on top of a dialog.
@@ -5154,9 +5317,10 @@ class SettingsFragment : Fragment() {
                     // interfaces and one is never an answer for the other.
                     staticBssid = if (transport == NativeTransport.WIFI_DIRECT) pendingStaticP2pBSSID
                     else pendingStaticBSSID,
-                    hotspotInterface = pendingHotspotInterface.orEmpty()
+                    hotspotInterface = pendingHotspotInterface.orEmpty(),
+                    localHotspot = localHotspot
                 )
-                NativeCredentialsPreflightPolicy.evaluate(transport, probe)
+                NativeCredentialsPreflightPolicy.evaluate(transport, probe, localHotspot)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

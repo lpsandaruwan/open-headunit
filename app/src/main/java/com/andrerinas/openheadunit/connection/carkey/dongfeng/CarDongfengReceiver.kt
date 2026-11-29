@@ -1,7 +1,13 @@
 package com.andrerinas.openheadunit.connection.carkey.dongfeng
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import com.andrerinas.openheadunit.connection.carkey.CarKeyReceiver
 import com.andrerinas.openheadunit.input.DongfengWheelKey
 import com.andrerinas.openheadunit.utils.AppLog
@@ -9,15 +15,9 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 /**
- * Steering-wheel media keys on a Dongfeng head unit, read from the input service's log.
- *
- * See [DongfengWheelKey] for why the log is the only place an ordinary app can see these keys.
- * Needs `READ_LOGS`, which `pm grant` can give once:
- * `adb shell pm grant <package> android.permission.READ_LOGS`.
- *
- * Session-scoped: the log is only read while a projection is running, so an idle unit costs nothing
- * and the stock player keeps the keys for itself otherwise. The stock media app still receives every
- * key as well; with CarPlay not connected it does nothing with them.
+ * Dongfeng wheel media keys, read from the input service's log during a session. Needs READ_LOGS,
+ * granted once with `adb shell pm grant <package> android.permission.READ_LOGS`; the app declares it
+ * up to API 32 only. Registered only where `com.dftc.carinput` is installed.
  */
 class CarDongfengReceiver : CarKeyReceiver {
 
@@ -25,24 +25,27 @@ class CarDongfengReceiver : CarKeyReceiver {
     override val isSUNeeded = false
     override val isSessionScoped = true
 
+    private val main = Handler(Looper.getMainLooper())
     @Volatile private var running = false
     /** Bumped on every register and unregister, so a reader from an earlier session stops by itself. */
     @Volatile private var generation = 0
-    private var process: Process? = null
-    private var thread: Thread? = null
+    @Volatile private var process: Process? = null
+
+    override fun isSupportedOn(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT > MAX_READ_LOGS_SDK) return false
+        return runCatching { context.packageManager.getPackageInfo(DongfengWheelKey.INPUT_PACKAGE, 0) }.isSuccess
+    }
 
     override fun register(context: Context) {
-        val app = context.applicationContext
-        val installed = runCatching { app.packageManager.getPackageInfo(DongfengWheelKey.INPUT_PACKAGE, 0) }.isSuccess
-        if (!installed) return // not a Dongfeng unit; stay silent
         if (running) return
+        val app = context.applicationContext
         running = true
         val mine = ++generation
-        thread = Thread({ readLoop(app, mine) }, "dongfeng-wheel-keys").also {
-            it.isDaemon = true
-            it.start()
+        Thread({ readLoop(app, mine) }, "dongfeng-wheel-keys").apply {
+            isDaemon = true
+            start()
         }
-        AppLog.i("CarKeyReceiver: Dongfeng wheel keys: reader started (session $mine)")
+        AppLog.i("CarDongfengReceiver: Wheel key reader started (session $mine)")
     }
 
     override fun unregister() {
@@ -50,75 +53,92 @@ class CarDongfengReceiver : CarKeyReceiver {
         generation++
         process?.destroy()
         process = null
-        thread = null
     }
 
+    private fun live(mine: Int) = running && generation == mine
+
     private fun readLoop(context: Context, mine: Int) {
-        var pressed = HashSet<Int>()
+        val pressed = HashSet<Int>()
         var warnedPermission = false
         var quickFailures = 0
-        while (running && generation == mine) {
-            // The grant is checked on every round, not once: a unit that lost it (or got it while the session
-            // was already running) is picked up without restarting anything.
-            if (context.checkSelfPermission(android.Manifest.permission.READ_LOGS) != PackageManager.PERMISSION_GRANTED) {
+        while (live(mine)) {
+            // Checked every round, so a grant given during the session is picked up.
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_LOGS) != PackageManager.PERMISSION_GRANTED) {
                 if (!warnedPermission) {
                     warnedPermission = true
-                    AppLog.w(
-                        "CarKeyReceiver: Dongfeng wheel keys need READ_LOGS and it is not granted. Grant once with: " +
-                            "adb shell pm grant ${context.packageName} android.permission.READ_LOGS",
-                    )
+                    AppLog.w("CarDongfengReceiver: READ_LOGS is not granted. Grant it once with: " +
+                        "adb shell pm grant ${context.packageName} android.permission.READ_LOGS")
                 }
-                runCatching { Thread.sleep(5000) }
+                sleep(5_000L)
                 continue
             }
-            if (warnedPermission) {
-                warnedPermission = false
-                AppLog.i("CarKeyReceiver: Dongfeng wheel keys: READ_LOGS is granted now")
-            }
-            val startedAt = android.os.SystemClock.elapsedRealtime()
+            val startedAt = SystemClock.elapsedRealtime()
             var lines = 0
             var firstLine: String? = null
+            var started: Process? = null
             try {
-                // -T 1: start at "now", so keys pressed before the session are not replayed.
-                val started = ProcessBuilder(
+                // -T 1 starts at now, so keys pressed before the session are not replayed.
+                val reading = ProcessBuilder(
                     "logcat", "-v", "brief", "-T", "1", "${DongfengWheelKey.LOG_TAG}:I", "*:S",
                 ).redirectErrorStream(true).start()
-                process = started
-                BufferedReader(InputStreamReader(started.inputStream)).use { reader ->
-                    while (running && generation == mine) {
+                started = reading
+                process = reading
+                BufferedReader(InputStreamReader(reading.inputStream)).use { reader ->
+                    while (live(mine)) {
                         val line = reader.readLine() ?: break
                         lines++
                         if (firstLine == null) firstLine = line
                         val event = DongfengWheelKey.parse(line) ?: continue
-                        if (event.isDown) {
-                            // A repeated down without a release would stick the key in the phone.
-                            if (!pressed.add(event.keyCode)) continue
-                            handleKey(context, event.keyCode, true)
-                        } else if (pressed.remove(event.keyCode)) {
-                            handleKey(context, event.keyCode, false)
-                        }
+                        // A repeated press with no release would hold the key on the phone.
+                        if (event.isDown && !pressed.add(event.keyCode)) continue
+                        if (!event.isDown && !pressed.remove(event.keyCode)) continue
+                        post(context, mine, event.keyCode, event.isDown)
                     }
                 }
             } catch (e: Exception) {
-                if (running && generation == mine) AppLog.e("CarKeyReceiver: Dongfeng key reader failed", e)
+                if (live(mine)) AppLog.e("CarDongfengReceiver: Key reader failed", e)
             } finally {
-                process?.destroy()
-                // Release anything still held, then try again after a pause.
-                for (key in pressed) runCatching { handleKey(context, key, false) }
-                pressed = HashSet()
+                started?.destroy()
+                for (key in pressed) post(context, null, key, false)
+                pressed.clear()
             }
-            if (!(running && generation == mine)) break
-            // A reader that ends at once is almost always a refusal ("Permission Denial", no logd): say what it said.
-            val lived = android.os.SystemClock.elapsedRealtime() - startedAt
-            if (lived < 2000) {
+            if (!live(mine)) break
+            // A reader that ends at once was refused; say what it said, then back off.
+            val lived = SystemClock.elapsedRealtime() - startedAt
+            if (lived < 2_000L) {
                 quickFailures++
                 if (quickFailures <= 3 || quickFailures % 30 == 0) {
-                    AppLog.w("CarKeyReceiver: Dongfeng key reader ended after ${lived} ms ($lines lines, first: ${firstLine ?: "none"})")
+                    AppLog.w("CarDongfengReceiver: Key reader ended after $lived ms ($lines lines, first: ${firstLine ?: "none"})")
                 }
             } else {
                 quickFailures = 0
             }
-            runCatching { Thread.sleep(if (quickFailures > 3) 10_000L else 2000L) }
+            sleep(if (quickFailures > 3) 10_000L else 2_000L)
         }
+    }
+
+    /**
+     * Keys go on from the main thread, like every other route. A release always goes. No press
+     * identity: the dispatched key may also reach the media session, and the copy must merge.
+     */
+    private fun post(context: Context, mine: Int?, keyCode: Int, isDown: Boolean) {
+        main.post {
+            if (mine != null && !live(mine)) return@post
+            handleKey(context, keyCode, isDown, source = ROUTE)
+        }
+    }
+
+    private fun sleep(ms: Long) {
+        try {
+            Thread.sleep(ms)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+    }
+
+    private companion object {
+        const val ROUTE = "carkey-dongfeng"
+        // The manifest declares READ_LOGS up to this level only.
+        const val MAX_READ_LOGS_SDK = 32
     }
 }

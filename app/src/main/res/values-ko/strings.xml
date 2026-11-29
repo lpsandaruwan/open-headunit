@@ -79,6 +79,7 @@
     <string name="night_overlay_dismiss">탭하여 프로젝션으로 돌아가기</string>
     <string name="night_overlay_meters">%1$d m</string>
     <string name="night_overlay_kilometers">%1$.1f km</string>
+    <string name="night_overlay_kilometers_whole">%1$d km</string>
     <string name="night_overlay_navigation">%1$s · %2$s</string>
     <string name="night_overlay_left">왼쪽</string>
     <string name="night_overlay_right">오른쪽</string>
@@ -389,7 +390,7 @@
     <string name="auto_connect_help">앱을 열면 이 연결 방법들이 자동으로 실행됩니다. 원하는 방법을 사용 설정한 뒤 드래그하여 순서를 정하세요. 사용 설정된 방법 중 가장 먼저 연결에 성공한 방법을 사용합니다.</string>
     <string name="auto_connect_screen_help">앱을 열 때 스스로 연결하는 방법을 설정합니다. 원하는 방법을 사용 설정하고 시도할 순서대로 끌어 놓으세요. 처음으로 성공한 방법이 사용됩니다. 지연 시간은 느린 기기에서 Wi-Fi가 깨어날 시간을 줍니다. 직접 시작한 연결은 여기서 바뀌지 않습니다. 저장을 누르면 변경사항이 적용됩니다.</string>
     <string name="dpi_screen_help">Android Auto가 화면을 그릴 때 쓰는 픽셀 밀도를 설정합니다. DPI가 높으면 아이콘과 글자가 커져서 화면에 들어가는 내용이 줄어듭니다. DPI가 낮으면 작아져서 더 많이 들어갑니다. 자동은 이 기기의 밀도를 사용합니다. 새 값은 다음 연결부터 적용됩니다.</string>
-    <string name="keymap_screen_help">이 기기의 키와 버튼에 동작을 할당합니다. Android Auto 키, 프로젝션 화면 동작, 앱 실행 중에서 고를 수 있습니다. 키 할당 추가를 탭하고 키를 누른 다음 동작을 선택하세요. 할당을 탭하면 변경하거나 해제할 수 있습니다. 초기화하면 모든 할당이 삭제됩니다.</string>
+    <string name="keymap_screen_help">이 기기의 키와 버튼에 동작을 할당합니다. Android Auto 키, 프로젝션 화면 동작, 앱 실행 중에서 고를 수 있습니다. 키 할당 추가를 탭하고 키를 누른 다음 동작을 선택하세요. 할당을 탭하면 변경하거나 해제할 수 있습니다. 아무 동작 안 함을 선택하면 모든 물리적 경로에서 키가 무시됩니다. 초기화하면 모든 할당이 삭제됩니다.</string>
     <string name="customization_screen_help">이 앱 홈 화면의 모양을 변경합니다. 배경 이미지, 버튼 4개의 색상과 크기, 글자 크기가 해당됩니다. 야간 설정은 다크 모드의 배경을 제어합니다. 이 중 어느 것도 Android Auto가 투사 화면에 표시하는 내용을 바꾸지 않습니다.</string>
     <string name="loading_screen_screen_help">Android Auto가 시작되는 동안 표시할 이미지나 짧은 동영상을 설정합니다. 10MB 이하의 이미지나 동영상을 선택하고, 화면에 맞게 크기를 조정하며, 짧은 애니메이션은 반복 재생할 수 있습니다. 시작 문구를 숨길 수도 있습니다. 제거하면 기본 화면으로 돌아갑니다.</string>
     <string name="auto_connect_priority">우선순위 %d</string>
@@ -400,6 +401,9 @@
     <string name="auto_connecting_single_usb">USB 기기에 자동으로 연결 중…</string>
     <string name="video_codec">영상 코덱</string>
     <string name="video_codec_help">휴대전화가 보내는 영상 형식을 선택합니다. 자동은 이 기기가 디코딩할 수 있는 형식 중에서 앱이 고릅니다. H.265는 같은 데이터 전송률에서 더 선명합니다. H.264는 모든 디코더에서 작동합니다. 화면이 끊기거나 검게 유지되면 변경하세요. 선택은 다음 연결부터 적용됩니다.</string>
+    <string name="gal_compatibility_mode">호환 모드 (GAL 1.2)</string>
+    <string name="gal_compatibility_mode_summary">프로토콜의 최초 버전만 요청합니다. 다음 연결부터 적용됩니다.</string>
+    <string name="gal_compatibility_mode_help">앱은 휴대전화에 GAL 6.1을 요청합니다. 휴대전화의 Android Auto가 이전 버전으로 응답하면 1.6을 요청합니다. 이 버전에서는 더 새로운 오디오, 영상, 디스플레이 기능을 사용할 수 있습니다. 휴대전화가 연결되지만 연결 후 제대로 작동하지 않을 때만 이 모드를 켜세요. 이 모드를 켜면 앱은 예전 릴리스와 마찬가지로 GAL 1.2를 요청하며, 이러한 기능은 사용할 수 없습니다. GAL은 프로젝션 프로토콜이며 Android나 Android Auto 앱의 버전과는 다릅니다. 다음 연결부터 적용됩니다.</string>
     <string name="fps_limit">FPS 제한</string>
     <string name="fps_limit_help">이 기기가 Android Auto에 요청하는 최대 프레임 속도입니다. 60은 움직임이 더 부드럽지만 대역폭과 디코더 성능이 더 필요합니다. 화면이 지연되거나 끊기면 30을 선택하세요. 다음 연결부터 적용됩니다.</string>
     <string name="save">저장</string>
@@ -439,7 +443,7 @@
     <string name="attach_hw_dsp_equalizer_description">오디오 세션에 더미 Equalizer 효과를 연결하여 특정 헤드유닛에서 하드웨어 DSP 라우팅을 강제합니다. ViPER4Android / ViperFX를 사용 중이거나 이전 Android 버전에서 소리가 먹먹하게 들리면 사용 중지 상태로 유지하세요.</string>
     <string name="attach_hw_dsp_equalizer_summary">일부 기기에서 하드웨어 DSP 라우팅을 강제하려고 가짜 이퀄라이저를 연결합니다.</string>
     <string name="audio_volume_offset">오디오 음량 보정</string>
-    <string name="audio_volume_offset_help">이 기기에서 Android Auto의 오디오 스트림 3가지(미디어, 내비게이션 안내, 시스템 소리)의 음량을 정합니다. 각각 0%에서 200%까지 설정할 수 있습니다. 100%는 휴대전화가 보낸 음량 그대로 재생합니다. 내비게이션과 음악의 음량 균형을 맞출 때 사용하세요.</string>
+    <string name="audio_volume_offset_help" formatted="false">이 기기에서 Android Auto의 오디오 스트림 3가지(미디어, 내비게이션 안내, 시스템 소리)의 음량을 정합니다. 각각 0%에서 200%까지 설정할 수 있습니다. 100%는 휴대전화가 보낸 음량 그대로 재생합니다. 내비게이션과 음악의 음량 균형을 맞출 때 사용하세요.</string>
     <string name="microphone_settings">마이크 설정</string>
     <string name="use_head_unit_microphone">헤드유닛 마이크</string>
     <string name="use_head_unit_microphone_description">켜짐: Android Auto가 이 기기의 마이크를 사용합니다. 꺼짐: 이 기기는 녹음하지 않으며 휴대전화가 자체 마이크나 휴대전화에 페어링된 헤드셋 또는 인터콤을 사용하므로 음성 어시스턴트는 계속 작동합니다. 휴대전화에 Android 11 이상이 필요합니다.</string>
@@ -516,6 +520,7 @@
     <string name="key_assigned">\'%2$s\'에 \'%1$s\' 키를 할당했습니다.</string>
     <string name="action_picker_title">동작 선택</string>
     <string name="action_remove_binding">할당 해제</string>
+    <string name="key_do_nothing">아무 동작 안 함</string>
     <string name="action_section_projection">프로젝션 화면</string>
     <string name="action_section_aa_keys">Android Auto 키</string>
     <string name="action_section_apps">앱</string>
@@ -784,6 +789,14 @@
     <string name="server_mode_manual">수동</string>
     <string name="server_mode_auto">자동</string>
     <string name="server_mode_help">자동은 네트워크에서 휴대전화의 헤드유닛 서버를 찾아 자동으로 연결합니다. 수동은 찾지 않습니다. 네트워크 목록에서 연결하거나 휴대전화 주소로 연결합니다.</string>
+    <string name="headunit_server_network_label">연결 방법</string>
+    <string name="headunit_server_network_phone">휴대폰 핫스팟</string>
+    <string name="headunit_server_network_unit">기기 핫스팟</string>
+    <string name="headunit_server_network_shared">공유 Wi-Fi</string>
+    <string name="headunit_server_network_help">휴대폰과 이 기기가 함께 쓰는 Wi-Fi입니다. 휴대폰 핫스팟: 이 기기가 휴대폰 핫스팟에 연결합니다. 그때까지 휴대폰 검색은 기다리고, Wi-Fi로 연결은 먼저 핫스팟을 검색합니다. 기기 핫스팟: 휴대폰이 이 기기의 액세스 포인트에 연결합니다. 공유 Wi-Fi: 둘 다 같은 공유기에 있으며 바뀌는 것은 없습니다.</string>
+    <string name="headunit_server_auto_wifi_scan">핫스팟 자동 검색</string>
+    <string name="headunit_server_auto_wifi_scan_summary">홈 화면이 표시되고 Wi-Fi에 연결되지 않은 동안.</string>
+    <string name="headunit_server_auto_wifi_scan_help">홈 화면이 표시되고 이 기기가 어떤 Wi-Fi 네트워크에도 연결되지 않은 동안 Android에 Wi-Fi 검색을 요청합니다: 즉시, 2분 동안 35초마다, 그 후 1분마다. 그러면 기기가 휴대폰 핫스팟에 더 빨리 연결됩니다. Android는 2분에 4번까지 검색을 허용하며 백그라운드에서는 허용하지 않습니다.</string>
 
     <string name="helper_strategy_label">Wireless Helper 연결 방식</string>
     <string name="helper_strategy_help">Wireless Helper 모드에서 휴대전화와 이 기기가 네트워크를 공유하는 방법을 선택합니다. 같은 Wi-Fi 네트워크는 둘 다 이미 사용하는 네트워크를 씁니다. Wi-Fi Direct는 전용 링크를 만듭니다. Google Nearby는 베타입니다. 휴대전화 핫스팟은 휴대전화의 핫스팟에 연결합니다. 헤드유닛 핫스팟은 이 기기를 액세스 포인트로 만듭니다. 휴대전화가 이 기기를 찾지 못하면 변경하세요.</string>
@@ -1014,18 +1027,12 @@
     <string name="onb_automation_more_hint">자동 연결 및 자동 시작 설정에서 더 많은 옵션을 찾을 수 있습니다.</string>
     <string name="onb_dpi_help">DPI를 높이면 Android Auto의 아이콘과 글자가 커져 화면에 표시되는 양이 줄어듭니다. 낮추면 작아져 더 많이 표시됩니다. DPI 설정은 Android Auto에 연결할 때 적용됩니다.</string>
     <string name="onb_change_later">나중에 설정에서 변경할 수 있습니다.</string>
-    <string name="dpi_automatic">자동</string>
-    <string name="dpi_automatic_desc">기기의 픽셀 밀도를 사용합니다.</string>
     <string name="onb_conn_usb_label">USB(또는 어댑터)</string>
     <string name="onb_connection_self_detail">단독 모드는 휴대전화를 연결하지 않고 이 기기에서 Android Auto를 실행합니다.</string>
-    <string name="dpi_widescreen_hint">%1$d DPI 이하에서는 Android Auto가 지도 옆에 미디어 카드를 표시하며, 텍스트가 작아집니다.</string>
-    <string name="dpi_automatic_desc_canvas">%2$s에 %1$d DPI를 사용합니다(%3$dx%4$d dp 캔버스).</string>
     <string name="dpi_row_value_format">%1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_auto_format">자동: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, 전송값 %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto에는 최소 748x450 dp 캔버스가 필요하므로 %1$d DPI가 %2$d(으)로 전송됩니다.</string>
-    <string name="dpi_clamped_note_portrait">세로 모드에서 Android Auto의 Google Maps는 730 dp보다 좁은 캔버스에서 터치를 무시하므로 %1$d DPI가 %2$d(으)로 전송됩니다.</string>
-    <string name="dpi_portrait_override_note">%1$d DPI는 선택한 값 그대로 전송됩니다. 세로 모드에서는 %2$d DPI를 넘으면 Android Auto의 Google Maps가 터치를 무시할 수 있습니다.</string>
     <string name="dpi_floor_override_note">%1$d DPI는 선택한 값 그대로 전송됩니다. %2$d DPI를 넘으면 캔버스가 Android Auto에 필요한 748x450 dp보다 작아져 축소된 레이아웃이 표시될 수 있습니다.</string>
     <string name="connection_kind_all">모두</string>
     <string name="onb_connection_all_detail">USB와 Wi-Fi 설정을 모두 표시합니다.</string>
@@ -1039,7 +1046,6 @@
     <string name="resolution_use_anyway">그래도 사용</string>
     <string name="resolution_use_recommended">권장값 사용</string>
     <string name="dpi_input_hint">DPI</string>
-    <string name="onb_dpi_huge">매우 크게</string>
     <string name="onb_vehicle_title">내 차</string>
     <string name="onb_vehicle_input_hint">브랜드 또는 이름</string>
     <string name="onb_vehicle_help_aa">이 이름은 Android Auto로 전송됩니다. 휴대전화의 연결 기록과 Android Auto 시작 화면에 표시됩니다.</string>
@@ -1137,7 +1143,6 @@
         <item>Volkswagen</item>
         <item>Volvo</item>
     </string-array>
-    <string name="onb_dpi_recommended">내 화면 권장값: %1$d dpi</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="pixel_aspect_ratio">픽셀 종횡비</string>
     <string name="pixel_aspect_ratio_help">이 화면에서 원이 타원으로 보일 때만 변경하세요. 패널의 픽셀이 정사각형이 아닐 때 발생합니다. 10000은 정사각형 픽셀을 뜻합니다.</string>
@@ -1258,6 +1263,10 @@
     <string name="connection_issue_banner_bt_silent">휴대전화가 블루투스로 연결되었지만 이 기기의 블루투스로 휴대전화에 데이터를 전송하지 못했습니다. 블루투스가 필요 없는 모드(예: Wireless Helper)를 선택하려면 탭하세요.</string>
     <string name="connection_issue_banner_bssid">이 기기의 Wi-Fi 주소를 확인할 수 없어 휴대전화에 연결할 네트워크 정보를 보내지 못했습니다. 위치 서비스를 켜거나, 주소를 직접 입력하려면 탭하세요.</string>
     <string name="connection_issue_banner_hotspot_off">이 기기의 핫스팟이 꺼져 있어 휴대전화가 연결할 네트워크가 없었습니다. 핫스팟을 켜거나, 앱이 대신 켜게 하려면 탭하세요.</string>
+    <string name="connection_issue_banner_local_hotspot">이 기기가 자체 핫스팟을 시작하지 못해 휴대전화가 연결할 네트워크가 없었습니다. \'시스템 핫스팟 사용\'을 사용 설정하려면 탭하세요.</string>
+    <string name="use_system_hotspot">시스템 핫스팟 사용</string>
+    <string name="use_system_hotspot_summary">사용 중지: 앱이 자체 핫스팟을 시작하며 별도 설정이 필요 없습니다.</string>
+    <string name="use_system_hotspot_help">사용 중지: Android 8 이상에서는 앱이 자체 로컬 핫스팟을 시작하므로 설정할 것이 없습니다. 이때 이름, 비밀번호, 인터페이스, 주파수 대역, 채널 행은 작동하지 않아 숨겨집니다. 입력한 값은 계속 저장됩니다. 사용 설정: 앱이 이전처럼 이 기기의 핫스팟을 사용하며, 이름, 비밀번호, 인터페이스를 직접 설정할 수 있습니다.</string>
     <string name="connection_issue_banner_wifi_direct_refused">이 기기가 휴대전화용 Wi-Fi Direct 네트워크를 만들지 못했습니다. 다른 Wi-Fi 연결을 해제해 보거나, 대신 핫스팟을 사용하려면 탭하세요.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">다른 앱이 Wi-Fi Direct를 계속 끄고 있습니다. 대개 ZLink나 CarLife 같은 사전 설치된 화면 미러링 앱이 원인입니다. 해당 앱을 사용 중지하거나, 대신 핫스팟을 사용하려면 탭하세요.</string>
     <string name="connection_issue_banner_hotspot_config">이 기기의 핫스팟 연결 정보를 확인할 수 없습니다. 이름과 비밀번호를 직접 입력하려면 탭하세요.</string>
@@ -1316,8 +1325,15 @@
     <string name="failed_aa_not_system">실패: Android Auto가 시스템 앱으로 설치되어 있지 않습니다!</string>
     <string name="failed_aa_not_installed">실패: Android Auto가 설치되어 있지 않습니다!</string>
     <string name="raise_projection_during_call">통화 중에도 Android Auto 유지</string>
-    <string name="raise_projection_during_call_description">단독 모드에서만 사용할 수 있습니다. 휴대전화의 통화 화면 위에 Android Auto 화면을 다시 표시하여 Android Auto에서 통화를 받고 끊을 수 있게 합니다.</string>
-    <string name="raise_projection_during_call_summary">단독 모드 전용입니다. 휴대전화의 통화 화면 위에 투사 화면을 표시합니다.</string>
+    <string name="raise_projection_during_call_description">단독 모드에서는 휴대전화의 통화 화면 위에 Android Auto 화면을 다시 표시하여 Android Auto에서 통화를 받고 끊을 수 있게 합니다. FYT 헤드유닛에서는 Android Auto가 앞에 있는 동안 기기 자체의 통화 바와 통화 화면을 표시하지 않도록 기기에 요청합니다. 일부 기기나 펌웨어 버전에서는 작동하지 않을 수 있습니다.</string>
+    <string name="raise_projection_during_call_summary">단독 모드 및 FYT 기기. 통화 화면을 숨깁니다. 일부 기기에서는 작동하지 않을 수 있습니다.</string>
+    <string name="show_over_lock_screen">잠금 화면 위에 표시</string>
+    <string name="show_over_lock_screen_summary">잠겨 있어도 지도와 길 안내가 보입니다. 터치와 버튼은 작동하지 않습니다.</string>
+    <string name="show_over_lock_screen_help">Android Auto 화면을 잠금 화면 위에 표시하여 잠금을 해제하지 않고도 지도와 길 안내를 볼 수 있습니다. 이 기기가 잠겨 있는 동안에는 휴대전화로 아무것도 전달되지 않습니다. 터치, 버튼, 로터리 컨트롤러, 음성 버튼이 차단되고 지도가 앞으로 표시됩니다. 뒤로를 누르면 PIN, 패턴 또는 비밀번호로 잠금을 해제할 수 있으며, 그 후에는 평소처럼 작동합니다. 휴대전화 자체의 음악, 통화, 음성 비서에는 영향이 없습니다.</string>
+    <string name="show_over_lock_screen_locked_toast">잠김. 잠금 해제하려면 뒤로를 누르세요.</string>
+    <string name="night_overlay_while_locked">잠금 중 야간 오버레이</string>
+    <string name="night_overlay_while_locked_summary">지도 대신 시계, 다음 회전, 곡을 표시.</string>
+    <string name="night_overlay_while_locked_help">이 기기가 잠겨 있는 동안 Android Auto 화면 대신 야간 오버레이를 표시합니다. 어두운 배경에 시계, 다음 회전, 재생 중인 곡이 나타납니다. 지도, 저장한 장소, 발신자 이름 같은 Android Auto 팝업은 가려집니다. 잠금을 해제하면 화면이 다시 표시됩니다. 이 기기가 표시하는 내용만 바꾸고 휴대전화로는 아무것도 보내지 않습니다. 글자 크기, 배경, 표시할 줄은 “제스처”의 야간 오버레이 설정에서 정합니다.</string>
     <string name="audio_stream_settings">오디오 스트림</string>
     <string name="audio_stream_settings_description">각 Android Auto 오디오 채널에 사용할 시스템 스트림을 선택하세요.</string>
     <string name="audio_stream_settings_info">Android Auto는 미디어, 안내 음성, 시스템 소리의 세 채널로 오디오를 보냅니다. 각 채널의 오디오는 시스템 스트림으로 헤드유닛에 전달됩니다. 선택한 스트림에 따라 볼륨 키로 조절하는 음량 항목이 달라집니다. 많은 헤드유닛에서는 앰프의 음소거가 해제되는지도 스트림에 따라 달라집니다. 저장하기 전에 스피커 버튼으로 해당 스트림의 테스트음을 들어 보세요.</string>
@@ -1371,11 +1387,9 @@
     <string name="native_driver_selection_mode_off">사용 중지</string>
     <string name="native_driver_selection_mode_auto">자동</string>
     <string name="native_driver_selection_mode_always">항상 묻기</string>
-    <string name="native_driver_selection_help">페어링된 휴대전화가 여러 대일 때 앱이 어떤 휴대전화를 사용할지 묻는 시점을 선택합니다. 사용 중지: 앱을 열 때 묻지 않으며 WiFi 버튼이 가장 가능성이 높은 휴대전화에 연결합니다. 자동: 운전자 휴대전화를 알 수 없을 때만 묻습니다. 블루투스로 연결된 휴대전화가 한 대뿐이면 그 휴대전화를 사용합니다. 항상 묻기: 페어링된 휴대전화가 여러 대이면 앱을 열 때마다 묻습니다. 연결된 휴대전화, “우선 연결할 휴대전화”, 마지막으로 사용한 휴대전화 순으로 가능성이 높습니다.</string>
+    <string name="native_driver_selection_help">앱이 어떤 휴대전화를 사용할지 묻는 시점을 선택합니다. 사용 중지: 묻지 않으며, WiFi 버튼이 가장 가능성이 높은 휴대전화에 연결합니다. 자동: 페어링된 휴대전화가 여러 대일 때만 묻습니다. 블루투스로 연결된 휴대전화가 한 대이거나 알려진 휴대전화가 한 대뿐이면 그 휴대전화를 사용합니다. 항상 묻기: 페어링된 휴대전화가 여러 대이면 시작할 때마다 묻습니다. 목록이 열려 있는 동안에는 휴대전화를 선택하거나 카운트다운이 끝날 때까지 어떤 휴대전화도 연결되지 않습니다. 두 대가 연결되어 있으면 휴대전화 목록에서 더 위에 있는 휴대전화가 가장 가능성이 높습니다.</string>
     <string name="native_driver_selection_timeout">자동 연결 카운트다운</string>
     <string name="native_driver_selection_timeout_help">운전자 목록이 열리면 카운트다운이 시작되고, 끝나면 가장 가능성이 높은 휴대전화에 연결합니다. 이 카운트다운을 3초에서 30초 사이로 설정합니다. 끝나기 전에 휴대전화를 탭하면 직접 선택할 수 있습니다.</string>
-    <string name="native_driver_preferred_device">우선 연결할 휴대전화</string>
-    <string name="native_driver_preferred_device_help">페어링된 휴대전화가 여러 대이고 그중 어느 것이든 운전자 휴대전화가 될 수 있을 때 앱이 가장 먼저 선택하는 휴대전화입니다. 블루투스로 연결된 휴대전화가 한 대뿐이면 그 휴대전화를 선택합니다. 없음이면 마지막으로 연결된 휴대전화를 선택합니다. 목록에는 휴대전화만 표시됩니다.</string>
     <string name="switch_driver">휴대전화 전환</string>
     <string name="driver_device_connected">차량 내 / 연결됨</string>
     <string name="driver_device_paired">페어링됨</string>
@@ -1389,12 +1403,14 @@
     <string name="no_paired_bt_devices">페어링된 블루투스 기기를 찾을 수 없습니다.</string>
     <string name="auto_disconnect_bt_label">블루투스 연결 해제 시 Android Auto 종료</string>
     <string name="select_bt_disconnect_device">연결 상태를 확인할 블루투스 기기 선택</string>
-    <string name="native_poke_bt_label">무선 Android Auto 실행을 위해 깨울 기기</string>
-    <string name="native_poke_bt_help">Native Android Auto 모드에서 이 기기가 휴대전화의 Android Auto를 깨웁니다. 휴대전화의 블루투스 핸즈프리 프로필에 잠깐 연결하면 휴대전화가 무선 설정을 시작합니다. 여기서 사용하는 휴대전화를 선택하세요. 목록에는 휴대전화만 표시됩니다. 아무것도 선택하지 않으면 아래 행의 설정에 따라 페어링된 모든 기기를 깨울지 정해집니다.</string>
-    <string name="select_bt_poke_device">깨울 블루투스 기기 선택</string>
-    <string name="native_poke_all_paired_label">페어링된 모든 기기 깨우기</string>
-    <string name="native_poke_all_paired_description">위에서 기기를 선택하지 않은 경우 페어링된 모든 기기에 잠시 연결하여 Android Auto를 시작합니다. 기기를 선택하기 전까지 아무 기기도 깨우지 않으려면 이 설정을 사용 중지하세요.</string>
-    <string name="native_poke_all_paired_summary">선택한 기기가 없으면 페어링된 모든 기기를 깨웁니다.</string>
+    <string name="native_phones_label">무선 Android Auto용 휴대전화</string>
+    <string name="native_phones_help">Native Android Auto 모드에서는 이 기기가 휴대전화의 블루투스 핸즈프리 프로필을 통해 휴대전화의 Android Auto를 깨웁니다. 시도할 순서대로 휴대전화를 나열하세요. 첫 번째 휴대전화가 우선 연결할 휴대전화입니다. 그다음 이전에 연결된 적 있는 휴대전화, 이어서 페어링된 나머지 휴대전화를 차례로 시도합니다. 이 목록은 어떤 휴대전화가 먼저 연결될지도 정합니다. 목록에서 더 위에 있는 휴대전화가 블루투스로 연결되어 있는 동안, 더 아래에 있거나 목록에 없는 휴대전화는 최대 20초 기다립니다.</string>
+    <string name="native_phones_all">페어링된 모든 휴대전화를 최근 순으로 깨웁니다</string>
+    <string name="native_phones_edit">휴대전화 편집</string>
+    <string name="native_phones_empty_message">목록에 휴대전화가 없습니다. 페어링된 모든 휴대전화를 최근 순으로 깨웁니다.</string>
+    <string name="native_phones_only_label">이 휴대전화만</string>
+    <string name="native_phones_only_summary">위 목록의 휴대전화만 깨우고 선택합니다.</string>
+    <string name="native_phones_only_help">사용 설정하면 기기가 위 목록에 있는 휴대전화만 자동으로 깨웁니다. 직접 고른 휴대전화는 그대로 깨웁니다. 목록이 비어 있으면 이 스위치는 아무 효과가 없습니다.</string>
     <string name="auto_disconnect_bt_delay_label">Android Auto 자동 종료 대기 시간</string>
     <string name="auto_disconnect_bt_delay_help">감시 중인 기기의 블루투스 연결이 끊긴 뒤, 앱이 세션을 종료하기까지 기다리는 시간을 정합니다. 그 시간 안에 기기가 돌아오면 세션이 계속됩니다. 프로필이 다시 연결되는 동안 연결이 잠깐 끊긴다면 몇 초로 설정하세요. 0이면 즉시 종료합니다. 최대 3600초입니다.</string>
     <string name="auto_disconnect_bt_delay_value">%1$d초</string>
@@ -1467,16 +1483,16 @@
     <string name="pref_enable_floating_button_help">순정 런처와 다른 앱 위에 플로팅 버튼을 표시합니다. 버튼을 누르면 Open Headunit으로 빠르게 돌아갈 수 있습니다.</string>
     <string name="pref_floating_button_connection_status_title">연결 상태 표시</string>
     <string name="pref_floating_button_connection_status_summary">휴대전화가 연결되어 있는 동안 버튼을 흐리게 합니다.</string>
-    <string name="pref_floating_button_connection_status_help">휴대전화가 연결되지 않으면 \"연결되지 않았을 때 불투명도\"를 적용하고, 연결되어 있으면 \"플로팅 버튼 불투명도\"로 서서히 전환합니다. 불투명도가 0%이면 버튼이 숨겨지고 아래 화면을 탭할 수 있습니다.</string>
+    <string name="pref_floating_button_connection_status_help" formatted="false">휴대전화가 연결되지 않으면 \"연결되지 않았을 때 불투명도\"를 적용하고, 연결되어 있으면 \"플로팅 버튼 불투명도\"로 서서히 전환합니다. 불투명도가 0%이면 버튼이 숨겨지고 아래 화면을 탭할 수 있습니다.</string>
     <string name="pref_floating_button_size_title">플로팅 버튼 크기</string>
     <string name="pref_floating_button_size_help">플로팅 버튼의 크기를 32dp에서 120dp 사이로 정합니다. 버튼이 클수록 운전 중에 누르기 쉽습니다.</string>
     <string name="pref_floating_button_opacity_title">플로팅 버튼 불투명도</string>
     <string name="pref_floating_button_opacity_help">플로팅 버튼이 얼마나 진하게 보일지 10%에서 100% 사이로 정합니다. 연결 상태 표시를 사용 설정하면 이 값은 휴대전화가 연결된 동안에만 적용됩니다.</string>
     <string name="pref_floating_button_disconnected_opacity_title">연결되지 않았을 때 불투명도</string>
-    <string name="pref_floating_button_disconnected_opacity_help">휴대전화가 연결되지 않았을 때 플로팅 버튼이 얼마나 진하게 보일지 정합니다. 0%이면 버튼이 숨겨지고 탭은 아래 화면에 전달됩니다.</string>
+    <string name="pref_floating_button_disconnected_opacity_help" formatted="false">휴대전화가 연결되지 않았을 때 플로팅 버튼이 얼마나 진하게 보일지 정합니다. 0%이면 버튼이 숨겨지고 탭은 아래 화면에 전달됩니다.</string>
     <string name="pref_floating_button_x_title">수평 위치(X)</string>
     <string name="pref_floating_button_y_title">수직 위치(Y)</string>
-    <string name="pref_floating_button_position_help">화면에서 플로팅 버튼이 놓이는 위치입니다. X에서 0%는 왼쪽 가장자리, 100%는 오른쪽 가장자리입니다. Y에서 0%는 위쪽 가장자리, 100%는 아래쪽 가장자리입니다. 버튼은 항상 화면 안에 완전히 표시됩니다.</string>
+    <string name="pref_floating_button_position_help" formatted="false">화면에서 플로팅 버튼이 놓이는 위치입니다. X에서 0%는 왼쪽 가장자리, 100%는 오른쪽 가장자리입니다. Y에서 0%는 위쪽 가장자리, 100%는 아래쪽 가장자리입니다. 버튼은 항상 화면 안에 완전히 표시됩니다.</string>
     <string name="pref_aa_exit_action_title">Android Auto 종료 시 동작</string>
     <string name="pref_aa_exit_action_summary">Android Auto 앱 서랍에서 종료를 탭했을 때의 동작을 설정합니다.</string>
     <string name="pref_aa_exit_action_help">Android Auto에서 종료를 탭했을 때의 동작을 선택합니다. 순정 런처로 돌아가기는 이 기기의 기본 홈 화면을 표시합니다. 앱 홈 화면으로 돌아가기는 이 앱의 홈 화면을 표시합니다. 이 두 가지는 휴대전화가 계속 연결된 상태로 유지됩니다. Android Auto 연결 종료는 세션을 끝냅니다. 이 앱이 차량 런처이면 순정 런처로 돌아가기가 앱 홈 화면으로 돌아가기처럼 동작합니다.</string>
@@ -1743,6 +1759,15 @@
     <string name="onb_launcher_reopen_note">Open Headunit이 홈 앱인 동안에는 기기가 이미 이 앱으로 돌아오므로 \'재연결 시 앱 다시 열기\'가 적용되지 않습니다. 차량용 런처를 끄면 다시 작동합니다.</string>
     <string name="onb_summary_launcher_home">런처: Open Headunit이 홈 앱입니다</string>
     <string name="onb_summary_launcher_registered">런처: 홈 앱으로 등록됨</string>
+    <string name="dpi_pane_map_and_media">지도 및 미디어</string>
+    <string name="dpi_pane_one_app">앱 하나</string>
+    <string name="dpi_pane_compact">컴팩트</string>
+    <string name="dpi_pane_map_over_media">미디어 위 지도</string>
+    <string name="dpi_layout_step_title">1. 레이아웃</string>
+    <string name="dpi_size_step_title">2. 텍스트 및 아이콘 크기</string>
+    <string name="dpi_expected_format">예상: %1$s</string>
+    <string name="dpi_edge_note">크게와 자동은 레이아웃의 경계에 있습니다. 휴대전화에서 다른 레이아웃이 표시되면 중간을 선택하세요.</string>
+    <string name="dpi_row_named_format">%1$s, %2$s</string>
     <string name="home_pages_hint_title">빈 곳을 길게 누르세요</string>
     <string name="home_pages_hint_body">위젯용 페이지를 추가하거나 삭제하는 방법입니다.</string>
     <string name="home_pages_hint_got_it">확인</string>
@@ -1868,4 +1893,17 @@
     <string name="usb_wireless_dongle_help">AAWireless 또는 Carlinkit 같은 무선 USB 어댑터를 통해 연결하는 경우 켜세요. Open Headunit은 동글과 일반 케이블을 구분할 수 없으므로, 이 옵션으로 홈 화면 표시를 유선에서 무선으로 바꿉니다.</string>
     <string name="home_subtitle_usb_dongle">무선으로</string>
     <string name="home_action_connect_wireless_dongle">무선으로 연결</string>
+    <string name="home_wifi_not_connected">Wi-Fi 연결 안 됨</string>
+    <string name="home_wifi_off">Wi-Fi 꺼짐</string>
+    <string name="home_wifi_connected_unnamed">Wi-Fi 연결됨</string>
+    <string name="home_wifi_scanning">검색 중…</string>
+    <string name="home_wifi_band_24">2.4GHz</string>
+    <string name="home_wifi_band_5">5GHz</string>
+    <string name="home_wifi_band_6">6GHz</string>
+    <string name="home_wifi_signal">%1$d%%</string>
+    <string name="home_wifi_status_description">Wi-Fi: %1$s</string>
+    <string name="home_hotspot_waiting">휴대폰 핫스팟을 기다리는 중…</string>
+    <string name="home_hotspot_not_found">연결된 Wi-Fi가 없습니다. 휴대폰 핫스팟이 켜져 있나요?</string>
+    <string name="home_wifi_hotspot_hint">휴대폰 핫스팟이 켜져 있나요?</string>
+    <string name="home_wifi_off_hint">연결하려면 켜세요</string>
 </resources>

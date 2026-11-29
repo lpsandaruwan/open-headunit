@@ -56,6 +56,7 @@ import android.content.res.Configuration
 import com.andrerinas.openheadunit.utils.Settings
 import android.os.SystemClock
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.LocalHotspotPolicy
 import com.andrerinas.openheadunit.utils.SystemUI
 import com.andrerinas.openheadunit.utils.ToastUtils
 import com.bumptech.glide.request.target.CustomTarget
@@ -628,6 +629,13 @@ class MainActivity : BaseActivity() {
                 App.provide(this@MainActivity).commManager.connectionState.collect {
                     renderStagePill(ConnectionStageTracker.stage.value)
                 }
+            }
+        }
+        // A refusal is found while this screen is up and the phone is being asked again, so the
+        // reason cannot wait for the next resume.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ConnectionIssues.changes.collect { updateConnectionIssueBanner() }
             }
         }
     }
@@ -1384,7 +1392,9 @@ class MainActivity : BaseActivity() {
                 relevant = ConnectionIssueBannerPolicy.relevantNow(
                     mode = settings.wifiConnectionMode.id,
                     transport = settings.nativeApStrategy,
-                    wirelessSelected = settings.showsWifi()
+                    wirelessSelected = settings.showsWifi(),
+                    localHotspot = LocalHotspotPolicy.source(Build.VERSION.SDK_INT, settings.useSystemHotspot) ==
+                        LocalHotspotPolicy.Source.LOCAL_ONLY
                 ),
                 remedyApplied = ConnectionIssueBannerPolicy.remedyApplied(
                     hotspotSsid = settings.hotspotSsid,
@@ -1410,6 +1420,7 @@ class MainActivity : BaseActivity() {
                 ConnectionIssue.BSSID_UNAVAILABLE -> R.string.connection_issue_banner_bssid
                 ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE -> R.string.connection_issue_banner_hotspot_config
                 ConnectionIssue.HOTSPOT_NOT_RUNNING -> R.string.connection_issue_banner_hotspot_off
+                ConnectionIssue.LOCAL_HOTSPOT_FAILED -> R.string.connection_issue_banner_local_hotspot
                 ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED ->
                     R.string.connection_issue_banner_wifi_direct_refused
                 ConnectionIssue.WIFI_DIRECT_STACK_CYCLED ->
@@ -1428,6 +1439,8 @@ class MainActivity : BaseActivity() {
                     R.string.connection_issue_banner_hands_free_held
                 ConnectionIssue.HANDS_FREE_RECORD_REFUSED ->
                     R.string.connection_issue_banner_hands_free_record_refused
+                ConnectionIssue.PHONE_REFUSED_HANDS_FREE ->
+                    R.string.connection_issue_banner_phone_refused_hands_free
                 ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT ->
                     R.string.connection_issue_banner_stale_endpoint
                 ConnectionIssue.HOME_WIFI_REJOINED_BESIDE_GROUP ->
@@ -1504,6 +1517,8 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.HANDS_FREE_HELD_ELSEWHERE -> return
             // This unit's own Bluetooth stack refused the record. No row here changes its answer.
             ConnectionIssue.HANDS_FREE_RECORD_REFUSED -> return
+            // The remedy is one of the phone's other audio devices, which no setting here reaches.
+            ConnectionIssue.PHONE_REFUSED_HANDS_FREE -> return
             // The remedy is on the phone, and this unit is already applying the one it has.
             ConnectionIssue.PHONE_HOLDS_STALE_ENDPOINT -> return
             // The remedy is a WiFi restart: done here when root or local ADB allows, else the panel.
@@ -1525,6 +1540,7 @@ class MainActivity : BaseActivity() {
             ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE ->
                 getString(R.string.connection_issue_remedy_hotspot_query)
             ConnectionIssue.HOTSPOT_NOT_RUNNING -> getString(R.string.auto_enable_hotspot)
+            ConnectionIssue.LOCAL_HOTSPOT_FAILED -> getString(R.string.use_system_hotspot)
             ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> getString(R.string.native_ap_transport)
             ConnectionIssue.WIFI_RADIO_OFF -> getString(R.string.native_ap_transport)
