@@ -53,6 +53,7 @@ class SettingsPendingCopy {
     var useLibusb: Boolean? = null
     var experimentalAsyncUsbReads: Boolean? = null
     var listenForUsbDevices: Boolean? = null
+    var autoRequestUsbPermission: Boolean? = null
     var usbWirelessDongle: Boolean? = null
     var audioQueueCapacity: Int? = null
     var showToastMessages: Boolean? = null
@@ -63,6 +64,8 @@ class SettingsPendingCopy {
     var debugVideoLowLatency: Boolean? = null
     var allowExternalConfiguration: Boolean? = null
     var keepDummyVpnDuringSession: Boolean? = null
+    var carPlayBoxEnabled: Boolean? = null
+    var carPlayNativeEnabled: Boolean? = null
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
@@ -101,14 +104,16 @@ class SettingsPendingCopy {
     var floatingButtonXPercent: Int? = null
     var floatingButtonYPercent: Int? = null
     var aaExitAction: Settings.ExitAction? = null
+    var exitStopsEverything: Boolean? = null
     var videoFitMode: Settings.VideoFitMode? = null
-    var forcedScale: Boolean? = null
     var hudMirroring: Boolean? = null
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
     var raiseProjectionDuringCall: Boolean? = null
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
+    var lockedGestures: Boolean? = null
+    var relockIdleSeconds: Int? = null
     var insetLeft: Int? = null
     var insetTop: Int? = null
     var insetRight: Int? = null
@@ -158,6 +163,7 @@ class SettingsPendingCopy {
         useLibusb = settings.useLibusb
         experimentalAsyncUsbReads = settings.experimentalAsyncUsbReads
         listenForUsbDevices = settings.listenForUsbDevices
+        autoRequestUsbPermission = settings.autoRequestUsbPermission
         usbWirelessDongle = settings.usbWirelessDongle
         audioQueueCapacity = settings.audioQueueCapacity
         showToastMessages = settings.showToastMessages
@@ -168,6 +174,8 @@ class SettingsPendingCopy {
         debugVideoLowLatency = settings.debugVideoLowLatency
         allowExternalConfiguration = settings.allowExternalConfiguration
         keepDummyVpnDuringSession = settings.keepDummyVpnDuringSession
+        carPlayBoxEnabled = settings.carPlayBoxEnabled
+        carPlayNativeEnabled = settings.carPlayNativeEnabled
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
@@ -206,14 +214,16 @@ class SettingsPendingCopy {
         floatingButtonXPercent = settings.floatingButtonXPercent
         floatingButtonYPercent = settings.floatingButtonYPercent
         aaExitAction = settings.rawAaExitAction
+        exitStopsEverything = settings.exitStopsEverything
         videoFitMode = settings.videoFitMode
-        forcedScale = settings.forcedScale
         hudMirroring = settings.hudMirroring
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
         raiseProjectionDuringCall = settings.raiseProjectionDuringCall
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
+        lockedGestures = settings.lockedGestures
+        relockIdleSeconds = settings.relockIdleSeconds
         insetLeft = settings.insetLeft
         insetTop = settings.insetTop
         insetRight = settings.insetRight
@@ -225,6 +235,11 @@ class SettingsPendingCopy {
         hidePhoneSignal = settings.hidePhoneSignal
         hideClock = settings.hideClock
         hideExitButton = settings.hideExitButton
+    }
+
+    /** Writes the native CarPlay switch only when the user changed it, so the default stays live (ADR 0001). */
+    fun saveCarPlayNativeTo(settings: Settings) {
+        carPlayNativeEnabled?.let { if (it != settings.carPlayNativeEnabled) settings.carPlayNativeEnabled = it }
     }
 
     fun differsFrom(settings: Settings): Boolean =
@@ -264,6 +279,7 @@ class SettingsPendingCopy {
         useLibusb != settings.useLibusb ||
         experimentalAsyncUsbReads != settings.experimentalAsyncUsbReads ||
         listenForUsbDevices != settings.listenForUsbDevices ||
+        autoRequestUsbPermission != settings.autoRequestUsbPermission ||
         usbWirelessDongle != settings.usbWirelessDongle ||
         audioQueueCapacity != settings.audioQueueCapacity ||
         showToastMessages != settings.showToastMessages ||
@@ -274,6 +290,8 @@ class SettingsPendingCopy {
         debugVideoLowLatency != settings.debugVideoLowLatency ||
         allowExternalConfiguration != settings.allowExternalConfiguration ||
         keepDummyVpnDuringSession != settings.keepDummyVpnDuringSession ||
+        carPlayBoxEnabled != settings.carPlayBoxEnabled ||
+        carPlayNativeEnabled != settings.carPlayNativeEnabled ||
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
@@ -312,14 +330,16 @@ class SettingsPendingCopy {
         floatingButtonXPercent != settings.floatingButtonXPercent ||
         floatingButtonYPercent != settings.floatingButtonYPercent ||
         aaExitAction != settings.rawAaExitAction ||
+        exitStopsEverything != settings.exitStopsEverything ||
         videoFitMode != settings.videoFitMode ||
-        forcedScale != settings.forcedScale ||
         hudMirroring != settings.hudMirroring ||
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
         raiseProjectionDuringCall != settings.raiseProjectionDuringCall ||
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
+        lockedGestures != settings.lockedGestures ||
+        relockIdleSeconds != settings.relockIdleSeconds ||
         insetLeft != settings.insetLeft ||
         insetTop != settings.insetTop ||
         insetRight != settings.insetRight ||
